@@ -12,12 +12,12 @@
   "packageManager": "npm@11.5.1",
   "dependencies": {
     "@angular/cdk": "^21.2.14",
-    "@angular/common": "^21.2.0",
-    "@angular/compiler": "^21.2.0",
-    "@angular/core": "^21.2.0",
-    "@angular/forms": "^21.2.0",
-    "@angular/platform-browser": "^21.2.0",
-    "@angular/router": "^21.2.0",
+    "@angular/common": "^21.2.27",
+    "@angular/compiler": "^21.2.27",
+    "@angular/core": "^21.2.27",
+    "@angular/forms": "^21.2.27",
+    "@angular/platform-browser": "^21.2.27",
+    "@angular/router": "^21.2.27",
     "@fontsource/dm-sans": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/lora": "^5.3.0",
@@ -35,9 +35,9 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@angular/build": "^21.2.11",
-    "@angular/cli": "^21.2.11",
-    "@angular/compiler-cli": "^21.2.0",
+    "@angular/build": "^21.2.33",
+    "@angular/cli": "^21.2.33",
+    "@angular/compiler-cli": "^21.2.27",
     "@tailwindcss/postcss": "^4.1.12",
     "@types/qrcode": "^1.5.6",
     "jsdom": "^28.0.0",
@@ -45,6 +45,11 @@
     "prettier": "^3.8.1",
     "tailwindcss": "^4.1.12",
     "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "glob": "^14.0.9",
+    "minimatch": "^11.0.12"
   }
 }

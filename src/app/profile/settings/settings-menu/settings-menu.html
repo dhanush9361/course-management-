@@ -34,7 +34,7 @@
             [attr.aria-disabled]="!tab.enabled"
             [disabled]="!tab.enabled"
             (click)="selectTab(tab)"
-            class="relative z-10 whitespace-nowrap rounded-t-2xl px-5 py-3 text-[13px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#4694A4]/40 motion-reduce:transition-none"
+            class="relative z-10 whitespace-nowrap rounded-t-2xl px-5 py-3 max-sm:whitespace-normal max-sm:px-1 max-sm:leading-tight text-[13px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#4694A4]/40 motion-reduce:transition-none"
             [class]="activeTab() === tab.id
               ? 'text-[#4eb3c4]'
               : tab.enabled

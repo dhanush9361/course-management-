@@ -1,7 +1,7 @@
 <div class="flex min-h-screen flex-col bg-[#f5f5f5]">
 
   <!-- ============ Global app header (same as admin-dashboard) ============ -->
-  <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-4 bg-[#f5f5f5] px-4 sm:px-6">
+  <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 sm:gap-4 bg-[#f5f5f5] px-4 sm:px-6">
 
     <!-- Brand mark -->
     <a routerLink="/super-admin-dashboard" class="flex shrink-0 items-center gap-2" aria-label="Go to dashboard home">
@@ -19,12 +19,12 @@
     <!-- Breadcrumb -->
     @if (breadcrumbs().length) {
       <nav
-        class="ml-2 min-w-0 overflow-x-auto whitespace-nowrap [scrollbar-width:none] sm:ml-3 [&::-webkit-scrollbar]:hidden"
+        class="min-w-0 overflow-x-auto sm:ml-2 whitespace-nowrap [scrollbar-width:none] sm:ml-3 [&::-webkit-scrollbar]:hidden"
         aria-label="Breadcrumb"
       >
         <ol class="flex items-center">
           @for (crumb of breadcrumbs(); track crumb.label; let last = $last) {
-            <li class="flex items-center">
+            <li class="flex items-center" [class.max-sm:hidden]="!last">
               @if (last) {
                 <!-- Current page -->
                 <span
@@ -70,7 +70,7 @@
     <!-- Everything else lives on the right: search, then the icon actions, then account -->
     <div class="ml-auto flex items-center gap-3">
       <!-- Global search -->
-      <label class="hidden h-10 w-56 shrink-0 items-center rounded-lg border border-neutral-200 bg-white px-4 text-xs sm:flex md:w-64 lg:w-72">
+      <label class="hidden h-10 w-56 min-w-0 shrink items-center rounded-lg border border-neutral-200 bg-white px-4 text-xs sm:flex md:w-64 lg:w-72">
         <svg viewBox="0 0 24 24" class="mr-2 h-4 w-4 shrink-0 fill-none stroke-[#999]" stroke-width="1.8" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-4-4" />
@@ -145,7 +145,7 @@
           <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#62b9c8] to-[#324f65] text-[11px] font-semibold text-white">
             {{ initials() }}
           </span>
-          <span class="hidden text-sm font-medium text-[#333] sm:inline">{{ headerName() }}</span>
+          <span class="hidden max-w-[180px] truncate text-sm font-medium text-[#333] lg:inline-block">{{ headerName() }}</span>
           <svg viewBox="0 0 24 24" class="hidden h-3.5 w-3.5 fill-none stroke-neutral-400 sm:block" stroke-width="2.4" aria-hidden="true">
             <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
@@ -189,7 +189,7 @@
     <!-- Icon nav, placed on top of the curve -->
     <!-- Super Admin menu: Dashboard, Admins, Package -->
     <nav
-      class="fixed left-0 top-16 z-10 hidden h-[calc(100vh-4rem)] w-[clamp(48px,4.5vw,84px)] flex-col items-center justify-center gap-8 sm:flex"
+      class="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around bg-[#5abacb] px-1 pb-[env(safe-area-inset-bottom)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-16 sm:z-10 sm:h-[calc(100vh-4rem)] sm:w-[clamp(48px,4.5vw,84px)] sm:flex-col sm:bg-transparent sm:px-0 sm:pb-0 sm:justify-center sm:gap-8"
     >
 
       <!-- Dashboard Home -->
@@ -240,7 +240,7 @@
       </a>
     </nav>
 
-    <main class="min-h-[calc(100vh-4rem)] bg-[#f5f5f5] pl-0 pt-2 sm:pl-[clamp(48px,4.5vw,84px)]">
+    <main class="min-h-[calc(100vh-4rem)] bg-[#f5f5f5] pb-20 pl-0 pt-2 sm:pb-0 sm:pl-[clamp(48px,4.5vw,84px)]">
       <router-outlet></router-outlet>
     </main>
   </div>

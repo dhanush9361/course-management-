@@ -321,12 +321,11 @@ goBack(): void { this.location.back(); }
     }
 
     // Edit Profile (/admin-dashboard/edit-profile)
-    // Flow: Dashboard > Edit Profile > User Profile Management
+    // Flow: Dashboard > Edit Profile
     if (/^\/admin-dashboard\/edit-profile\/?$/.test(path)) {
       return [
         { label: 'Dashboard', link: ['/admin-dashboard', 'admin-dashboard-home'], plain: true },
         { label: 'Edit Profile', link: null, plain: true },
-        { label: 'User Profile Management', link: null, plain: true },
       ];
     }
 

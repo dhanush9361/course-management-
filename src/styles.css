@@ -443,3 +443,18 @@ app-payment-gateway #discount-code {
 app-payment-gateway #discount-code::placeholder { color: #b3b3b3; }
 app-payment-gateway #discount-code:focus { outline: none; box-shadow: inset 0 0 0 2px #319eaf; border-radius: 14px; }
 
+/* ===== Very large screens (4K monitors, TV browsers): scale the whole UI up =====
+   "zoom" also multiplies vh units, so the full-height layout classes are divided back here. */
+@media (min-width: 2400px) and (min-height: 1300px) { html { --ui-zoom: 1.35; } }
+@media (min-width: 3400px) and (min-height: 1900px) { html { --ui-zoom: 2; } }
+
+@media (min-width: 2400px) and (min-height: 1300px) {
+  html { zoom: var(--ui-zoom); }
+  .h-screen { height: calc(100vh / var(--ui-zoom)); }
+  .min-h-screen { min-height: calc(100vh / var(--ui-zoom)); }
+  [class~='h-[calc(100vh-4rem)]'],
+  [class~='sm:h-[calc(100vh-4rem)]'] { height: calc(100vh / var(--ui-zoom) - 4rem); }
+  [class~='min-h-[calc(100vh-4rem)]'] { min-height: calc(100vh / var(--ui-zoom) - 4rem); }
+  [class~='h-[calc(100vh-4.5rem)]'],
+  [class~='h-[calc(100dvh-4.5rem)]'] { height: calc(100vh / var(--ui-zoom) - 4.5rem); }
+}
