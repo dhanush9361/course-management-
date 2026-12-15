@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to Vativa Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  @media only screen and (max-width:620px) {
+    .px { padding-left:20px !important; padding-right:20px !important; }
+    .tagline { font-size:15px !important; line-height:22px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f4f6f7;">
+<div style="display:none;max-height:0;overflow:hidden;">Your sign-up on Vativa Hub has been completed successfully.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td align="center" style="padding:14px 8px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:660px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:'DM Sans',Arial,Helvetica,sans-serif;color:#333333;">
+
+  <!-- Header: logo (left) + tagline (right) -->
+  <tr><td class="px" style="padding:22px 28px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td width="110" valign="top" align="left">
+          <img src="{{assetBaseUrl}}/vativa-logo.png" width="46" alt="Vativa Hub" style="display:block;border:0;width:46px;height:auto;">
+          <div style="padding-top:3px;color:#b8892b;font-size:8px;line-height:10px;font-weight:700;white-space:nowrap;">VATIVAHUB</div>
+          <div style="color:#8a6a2a;font-size:5px;line-height:7px;white-space:nowrap;">DESIGN &amp; DEVELOPMENT</div>
+        </td>
+        <td valign="top" align="right">
+          <div class="tagline" style="padding-top:18px;font-size:17px;line-height:24px;font-weight:700;color:#444444;">Smarter learning. Seamless access.</div>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <!-- Illustration -->
+  <tr><td class="px" style="padding:36px 28px 0;">
+    <img src="{{assetBaseUrl}}/welcome.png" width="604" alt="Welcome to Vativa Hub" style="display:block;border:0;width:100%;max-width:604px;height:auto;border-radius:10px;">
+  </td></tr>
+
+  <!-- Message -->
+  <tr><td class="px" style="padding:30px 56px 0;">
+    <h1 style="margin:0 0 16px;font-size:20px;line-height:28px;font-weight:600;color:#444444;">Hi <span style="color:#67bccb;">{{userName}},</span></h1>
+    <p style="margin:0 0 14px;font-size:13px;line-height:22px;">Your sign-up on Vativa Hub has been completed successfully!</p>
+    <p style="margin:0 0 14px;font-size:13px;line-height:22px;">Your account has been created, and you're now ready to explore our learning platform, access courses, and make the most of your learning experience.</p>
+    <p style="margin:0 0 18px;font-size:13px;line-height:22px;">Welcome aboard!</p>
+    <p style="margin:0;font-size:13px;line-height:22px;font-weight:700;color:#67bccb;">The Vativa Hub Team</p>
+  </td></tr>
+
+  <!-- Footer -->
+  <tr><td align="center" style="padding:34px 16px 26px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td style="font-size:12px;padding-right:6px;">Stay Connected</td>
+        {{socialLinks}}
+      </tr>
+    </table>
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
