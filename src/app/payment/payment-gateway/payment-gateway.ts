@@ -87,7 +87,7 @@ export class PaymentGateway implements OnInit {
     number: new FormControl('', { nonNullable: true, validators: [Validators.required, cardNumberLength] }),
     expiry: new FormControl('', { nonNullable: true, validators: [Validators.required, notExpired] }),
     cvc: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^\d{3,4}$/)] }),
-    firstName: new FormControl('', { nonNullable: true }),
+    firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     lastName: new FormControl('', { nonNullable: true }),
   });
   protected readonly verificationForm = new FormGroup({
@@ -126,6 +126,7 @@ export class PaymentGateway implements OnInit {
   private readonly billingMessages: Record<string, Record<string, string>> = {
     country: { required: 'Please select a country.' },
     email: { required: 'Billing email is required.', email: 'Enter a valid email address.' },
+    firstName: { required: 'First name is required.' },
     address: { required: 'Billing address is required.' },
     city: { required: 'City is required.' },
     postalCode: { required: 'Postal code is required.' },
@@ -300,7 +301,7 @@ export class PaymentGateway implements OnInit {
 
   // ---- Billing helpers -----------------------------------------------------------
 
-  protected controlError(name: 'country' | 'email' | 'address' | 'city' | 'postalCode' | 'acceptedTerms'): string {
+  protected controlError(name: 'country' | 'email' | 'firstName' | 'address' | 'city' | 'postalCode' | 'acceptedTerms'): string {
     const control = this.billingForm.controls[name];
     if (!control.touched || !control.invalid) return '';
     const key = Object.keys(control.errors ?? {})[0];

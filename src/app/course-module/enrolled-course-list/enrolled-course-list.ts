@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, computed, inject, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, HostListener, OnDestroy, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { gsap } from 'gsap';
 
 import { Course } from '../course.model';
 import { ApiRequestError, Enrollment, EnrollmentStatus } from '../enrollment.model';
@@ -9,10 +10,46 @@ import { CourseManagementService } from '../../services/course-management.servic
 import { EnrollmentService } from '../../services/enrollment.service';
 import { AuthService, FEATURE } from '../../services/auth';
 
+/** GSAP entrance animation for the More Action (⋮) menu. */
+@Directive({ selector: '[actionMenuMotion]' })
+export class ActionMenuMotion implements AfterViewInit, OnDestroy {
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
+  private ctx?: gsap.Context;
+
+  ngAfterViewInit(): void {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = this.el.nativeElement;
+
+    this.ctx = gsap.context(() => {
+      gsap.timeline()
+        .fromTo(
+          root,
+          { opacity: 0, scale: 0.8, y: -8, transformOrigin: '100% 0%' },
+          { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: 'back.out(1.8)' },
+        )
+        .fromTo(
+          '[data-item]',
+          { opacity: 0, x: 14 },
+          { opacity: 1, x: 0, duration: 0.3, stagger: 0.07, ease: 'power3.out' },
+          '-=0.25',
+        )
+        .fromTo(
+          '[data-icon]',
+          { scale: 0, rotate: -60 },
+          { scale: 1, rotate: 0, duration: 0.4, stagger: 0.07, ease: 'back.out(2.6)' },
+          '<',
+        );
+    }, root);
+  }
+
+  ngOnDestroy(): void {
+    this.ctx?.revert();
+  }
+}
 
 @Component({
   selector: 'app-enrolled-course-list',
-  imports: [EnrollUser],
+  imports: [EnrollUser, ActionMenuMotion],
   templateUrl: './enrolled-course-list.html',
   styleUrl: './enrolled-course-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +94,27 @@ export class EnrolledCourseList {
   readonly someSelected = computed(() => this.selectedCount() > 0 && !this.allSelected());
   readonly openActionFor = signal<number | null>(null);
   readonly unenrolling = signal(false);
+  readonly resending = signal(false);
+
+  /** More Actions -> Resend: sends the course mail again to one Not Enrolled learner. */
+  resendMail(event: Event, userId: number): void {
+    event.stopPropagation();
+    if (this.resending() || this.courseId === null) return; // double-click guard
+    this.resending.set(true);
+    this.actionError.set(null);
+    this.enrollmentService.resendNotifications(this.courseId, [userId]).subscribe({
+      next: () => {
+        this.resending.set(false);
+        this.openActionFor.set(null);
+        this.flash('Notification mail sent again.');
+      },
+      error: (err: unknown) => {
+        this.resending.set(false);
+        this.openActionFor.set(null);
+        this.actionError.set(this.handleApiError(err, true));
+      },
+    });
+  }
 
   // ---------- Enroll User popup ----------
   readonly enrollPopupOpen = signal(false);
@@ -155,7 +213,6 @@ export class EnrolledCourseList {
   }
 
   // ---------- More Actions (⋮) -> Unenroll ----------
-  /** The menu acts on the current selection and can only be opened for a selected row. */
   toggleActionMenu(event: Event, userId: number): void {
     event.stopPropagation();
     if (this.unenrolling()) return;
@@ -166,10 +223,30 @@ export class EnrolledCourseList {
     this.openActionFor.set(userId);
   }
 
+  /** Label shown on the Unenroll menu item. */
+  unenrollLabel(userId: number): string {
+    if (this.unenrolling()) return 'Unenrolling…';
+    return this.selectedCount() > 1 && this.isSelected(userId)
+      ? `Unenroll ${this.selectedCount()} selected`
+      : 'Unenroll';
+  }
+
+  /**
+   * Row menu: acts on the whole selection if this row is part of a multi-selection,
+   * otherwise only on this row (so it works even when nothing is ticked).
+   */
   unenrollSelectedUsers(event: Event, rowUserId?: number): void {
     event.stopPropagation();
     if (this.unenrolling() || this.courseId === null) return; // double-click guard
-    const userIds = rowUserId === undefined ? [...this.selectedIds()] : [rowUserId];
+
+    const selected = [...this.selectedIds()];
+    const userIds =
+      rowUserId !== undefined && selected.length > 1 && selected.includes(rowUserId)
+        ? selected
+        : rowUserId !== undefined
+          ? [rowUserId]
+          : selected;
+
     if (!userIds.length) {
       this.actionError.set('Please select at least one user');
       this.openActionFor.set(null);
@@ -239,7 +316,7 @@ export class EnrolledCourseList {
       next: () => {
         this.enrolling.set(false);
         this.enrollPopupOpen.set(false);
-        this.flash('Users Enrolled Successfully.');
+        this.flash('Notification mail sent successfully.');
         this.loadEnrollments();
         queueMicrotask(() => this.enrollButton()?.nativeElement.focus());
       },
@@ -269,6 +346,7 @@ export class EnrolledCourseList {
 
   // ---------- Status (read-only, auto-populated from the enrollment data) ----------
   readonly statusOptions: { value: EnrollmentStatus; label: string }[] = [
+    { value: 'NOT_ENROLLED', label: 'Not Enrolled' },
     { value: 'NOT_STARTED', label: 'Not Started' },
     { value: 'IN_PROGRESS', label: 'In Progress' },
     { value: 'COMPLETED', label: 'Completed' },
@@ -282,6 +360,8 @@ export class EnrolledCourseList {
       .replace(/[\s-]+/g, '_');
 
     switch (normalizedStatus) {
+      case 'NOT_ENROLLED':
+        return 'NOT_ENROLLED';
       case 'IN_PROGRESS':
         return 'IN_PROGRESS';
       case 'COMPLETED':

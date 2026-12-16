@@ -18,7 +18,7 @@ const PAYMENT_PATH = '/admin-dashboard/subscription/payment';
 
 
 const serverActionErrorMessage =
-  'Unable to complete the requested action due to a server error. Please try again later.';
+  'Unable to load subscription & billing information. Please check your internet connection and try again later.';
 const isServerError = (status?: number): boolean => status === 0 || (status ?? 0) >= 500;
 
 type BillingPeriod = 'Monthly' | 'Yearly';
@@ -93,6 +93,8 @@ export class Subscription implements OnInit {
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal('');
+  /** False for errors where retrying cannot help (e.g. 403 permission denied). */
+  protected readonly canRetry = signal(true);
   protected readonly actionMessage = signal('');
 
   protected readonly packages = signal<PackageRecord[]>([]);
@@ -160,20 +162,29 @@ export class Subscription implements OnInit {
   protected load(): void {
     this.loading.set(true);
     this.loadError.set('');
+    this.canRetry.set(true);
     this.packagesApi
       .list({ size: 100 })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (result) => this.packages.set(result.content),
-        error: (error) =>
+        error: (error) => {
+          this.canRetry.set(error?.status !== 403);
           this.loadError.set(
             error?.status === 403
               ? 'You do not have permission to view this page.'
               : isServerError(error?.status)
                 ? serverActionErrorMessage
                 : 'Plans could not be loaded. Please try again.',
-          ),
+          );
+        },
       });
+  }
+
+  /** "Retry" button next to the load error: reloads the plans and the account details. */
+  protected retry(): void {
+    this.load();
+    this.loadAccountDetails();
   }
 
   /**

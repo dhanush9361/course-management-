@@ -349,7 +349,21 @@
 
               <label class="sm:col-start-1 sm:col-span-2">
                 <span class="sr-only">First Name</span>
-                <input type="text" autocomplete="given-name" maxlength="50" placeholder="First name" class="gateway-input" formControlName="firstName" />
+                <span class="relative block"><input
+                  id="billing-first-name"
+                  type="text"
+                  autocomplete="given-name"
+                  required
+                  maxlength="50"
+                  placeholder=" "
+                  class="gateway-input peer"
+                  formControlName="firstName"
+                  [attr.aria-invalid]="billingForm.controls.firstName.touched && billingForm.controls.firstName.invalid"
+                  [attr.aria-describedby]="controlError('firstName') ? 'billing-first-name-error' : null"
+                /><span class="pointer-events-none absolute left-5 top-1/2 hidden -translate-y-1/2 text-xs text-[#b3b3b3] peer-placeholder-shown:block" aria-hidden="true">First Name<span class="text-red-500">*</span></span></span>
+                @if (controlError('firstName'); as error) {
+                  <span id="billing-first-name-error" class="gateway-error">{{ error }}</span>
+                }
               </label>
               <label class="sm:col-span-2">
                 <span class="sr-only">Last Name</span>

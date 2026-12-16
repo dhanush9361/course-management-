@@ -22,6 +22,7 @@ import {
  *   GET  /api/courses/{id}/eligible-users         -> options for the Enroll User form
  *   POST /api/courses/{id}/enrollments            -> Enroll Selected User(s)
  *   POST /api/courses/{id}/enrollments/unenroll   -> More Actions -> Unenroll
+ *   POST /api/courses/{id}/enrollments/resend     -> More Actions -> Resend (Not Enrolled rows)
  */
 @Injectable({ providedIn: 'root' })
 export class EnrollmentService {
@@ -83,6 +84,13 @@ export class EnrollmentService {
       .pipe(map(res => res.data.affectedCount), catchError(this.handleError));
   }
 
+  /** Sends the course mail again to learners who are still Not Enrolled. Returns how many mails were queued. */
+  resendNotifications(courseId: number, userIds: number[]): Observable<number> {
+    return this.http
+      .post<ApiResponse<EnrollmentActionDto>>(`${this.baseUrl}/${courseId}/enrollments/resend`, { userIds })
+      .pipe(map(res => res.data.affectedCount), catchError(this.handleError));
+  }
+
   // ---------- helpers ----------
 
   private fetchPage(courseId: number, page: number): Observable<PageDto<EnrolledLearnerDto>> {
@@ -103,12 +111,13 @@ export class EnrollmentService {
       progress: row.progressPercent,
       status: this.toStatus(row.status),
       score: row.scorePercent,
-      completion: row.completion,
     };
   }
 
   private toStatus(label: string): EnrollmentStatus {
     switch (label) {
+      case 'Not Enrolled':
+        return 'NOT_ENROLLED';
       case 'In Progress':
         return 'IN_PROGRESS';
       case 'Completed':

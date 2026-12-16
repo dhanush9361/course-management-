@@ -1,10 +1,10 @@
 // Place next to course.model.ts (src/app/course-module/enrollment.model.ts)
 
-export type EnrollmentStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
+export type EnrollmentStatus = 'NOT_ENROLLED' | 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
 
 /** Row shown in the Enrolled Course List table. */
 export interface Enrollment {
-  id: number;
+  id: number | null; // null while the learner is only invited (Not Enrolled)
   userId: number;
   username: string;
   enrollmentDate: string | null; // yyyy-MM-dd
@@ -13,7 +13,6 @@ export interface Enrollment {
   progress: number | null; // 0-100
   status: EnrollmentStatus;
   score: number | null; // 0-100
-  completion: string | null;
 }
 
 /** Option in the Enroll User form's multi-select. */
@@ -37,16 +36,15 @@ export class ApiRequestError extends Error {
 // ---------- backend DTO shapes (EnrollmentDto.java) ----------
 
 export interface EnrolledLearnerDto {
-  enrollmentId: number;
+  enrollmentId: number | null;
   userId: number;
   userName: string;
   enrollmentDate: string | null;
   completionDate: string | null;
   expirationDate: string | null;
   progressPercent: number | null;
-  status: string; // "Not Started" | "In Progress" | "Completed"
+  status: string; // "Not Enrolled" | "Not Started" | "In Progress" | "Completed"
   scorePercent: number | null;
-  completion: string | null;
 }
 
 export interface EligibleUserDto {

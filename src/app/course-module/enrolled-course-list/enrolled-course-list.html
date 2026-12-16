@@ -7,11 +7,6 @@
         <p class="mt-1 text-xs text-neutral-500">
           Grant students permission to access the course
         </p>
-        <!-- @if (courseLoading()) {
-          <p class="mt-1 text-[11px] text-neutral-400">Loading selected course…</p>
-        } @else if (course(); as selectedCourse) {
-          <p class="mt-1 text-[11px] font-medium text-[#398995]">{{ selectedCourse.name }}</p>
-        } -->
       </div>
       @if (canEnroll()) {
       <button #enrollButton type="button" data-enroll-course
@@ -64,8 +59,8 @@
         </p>
       </div>
       } @else {
-      <div class="overflow-x-auto pb-24">
-        <table class="w-full min-w-[1080px] table-fixed border-collapse text-left text-[11px]">
+      <div class="overflow-x-auto pb-40">
+        <table class="w-full min-w-[1000px] table-fixed border-collapse text-left text-[11px]">
           <caption class="sr-only">
             Users enrolled in
             {{
@@ -73,16 +68,15 @@
             }}
           </caption>
           <colgroup>
-            <col class="w-[5%]" />
+            <col class="w-[4%]" />
+            <col class="w-[14%]" />
             <col class="w-[12%]" />
-            <col class="w-[11%]" />
-            <col class="w-[11%]" />
-            <col class="w-[11%]" />
-            <col class="w-[10%]" />
-            <col class="w-[11%]" />
+            <col class="w-[12%]" />
+            <col class="w-[12%]" />
+            <col class="w-[12%]" />
+            <col class="w-[12%]" />
             <col class="w-[8%]" />
-            <col class="w-[11%]" />
-            <col class="w-[10%]" />
+            <col class="w-[14%]" />
           </colgroup>
           <thead>
             <tr class="h-14 border-b border-neutral-100 text-[#3f3f3f]">
@@ -99,12 +93,11 @@
               <th scope="col" class="px-2 font-medium">% Progress</th>
               <th scope="col" class="px-2 font-medium">Status</th>
               <th scope="col" class="px-2 font-medium">Score %</th>
-              <th scope="col" class="px-2 font-medium">Completion</th>
               <th scope="col" class="px-2 text-center font-medium">More Action</th>
             </tr>
           </thead>
           <tbody>
-            @for (enrollment of enrollments(); track enrollment.id) {
+            @for (enrollment of enrollments(); track enrollment.userId) {
             <tr class="h-12 border-b border-neutral-50 last:border-0 hover:bg-[#fbfefe]">
               <td class="px-4 text-center">
                 <input type="checkbox"
@@ -141,36 +134,85 @@
                 </span>
               </td>
               <td class="px-2">{{ progressLabel(enrollment.score) }}</td>
-              <td class="truncate px-2" [title]="enrollment.completion || ''">
-                {{ enrollment.completion || '—' }}
-              </td>
+
+              <!-- More Action -->
               <td class="relative px-2 text-center">
                 @if (canUnenroll()) {
-                  <div class="relative inline-block" (click)="$event.stopPropagation()">
-                    <button type="button"
-                      class="grid size-7 place-items-center rounded-full bg-[#f5f5f5] text-[#555] outline-none transition hover:bg-[#e7f6f8] focus-visible:ring-2 focus-visible:ring-[#61b7c5]/60"
-                      [disabled]="unenrolling()" aria-haspopup="menu"
-                      [attr.aria-expanded]="openActionFor() === enrollment.userId"
-                      [attr.aria-label]="'More actions for ' + enrollment.username"
-                      (click)="toggleActionMenu($event, enrollment.userId)">
-                      <svg viewBox="0 0 24 24" class="size-4 fill-current" aria-hidden="true">
-                        <circle cx="12" cy="5" r="1.6" />
-                        <circle cx="12" cy="12" r="1.6" />
-                        <circle cx="12" cy="19" r="1.6" />
-                      </svg>
+                <div class="relative inline-block" (click)="$event.stopPropagation()">
+                  <button type="button"
+                    class="grid size-8 place-items-center rounded-full outline-none transition-all duration-300 ease-out focus-visible:ring-2 focus-visible:ring-[#61b7c5]/60 disabled:opacity-50"
+                    [class]="openActionFor() === enrollment.userId
+                      ? 'bg-[#4694A4] text-white shadow-[0_6px_14px_-3px_rgba(70,160,180,0.6)] rotate-90'
+                      : 'bg-[#f5f5f5] text-[#555] hover:bg-[#e7f6f8] hover:scale-110'"
+                    [disabled]="unenrolling()" aria-haspopup="menu"
+                    [attr.aria-expanded]="openActionFor() === enrollment.userId"
+                    [attr.aria-label]="'More actions for ' + enrollment.username"
+                    (click)="toggleActionMenu($event, enrollment.userId)">
+                    <svg viewBox="0 0 24 24" class="size-4 fill-current" aria-hidden="true">
+                      <circle cx="12" cy="5" r="1.6" />
+                      <circle cx="12" cy="12" r="1.6" />
+                      <circle cx="12" cy="19" r="1.6" />
+                    </svg>
+                  </button>
+
+                  @if (openActionFor() === enrollment.userId) {
+                  <div actionMenuMotion role="menu"
+                    class="absolute right-10 top-0 z-30 w-48 rounded-2xl border border-white/70 bg-white/95 p-1.5 text-left ring-1 ring-[#61b7c5]/15 backdrop-blur-xl shadow-[0_18px_40px_-12px_rgba(40,110,125,0.35),0_4px_12px_rgba(0,0,0,0.06)]">
+
+                    @if (enrollment.status === 'NOT_ENROLLED') {
+                    <button data-item type="button" role="menuitem"
+                      class="group flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left outline-none transition-colors duration-200 hover:bg-[#eef8fa] focus-visible:bg-[#eef8fa] disabled:opacity-50"
+                      [disabled]="unenrolling() || resending()" (click)="resendMail($event, enrollment.userId)">
+                      <span data-icon
+                        class="grid size-7 shrink-0 place-items-center rounded-lg bg-[#e7f6f8] text-[#2f6f7b] transition-all duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-[#4694A4] group-hover:text-white">
+                        @if (resending()) {
+                        <svg class="size-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.5" aria-hidden="true">
+                          <path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round" />
+                        </svg>
+                        } @else {
+                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="14" rx="2" />
+                          <path d="m3 7 9 6 9-6" />
+                        </svg>
+                        }
+                      </span>
+                      <span class="min-w-0">
+                        <span class="block text-[11px] font-medium text-[#2b4a50]">
+                          {{ resending() ? 'Sending…' : 'Resend mail' }}
+                        </span>
+                        <span class="block text-[9px] text-neutral-400">Send invitation again</span>
+                      </span>
                     </button>
-                    @if (openActionFor() === enrollment.userId) {
-                    <div
-                        class="absolute right-7 top-0 z-30 min-w-30 rounded-xl border border-neutral-100 bg-white p-1.5 text-left shadow-xl"
-                      role="menu">
-                      <button type="button" role="menuitem"
-                        class="w-full rounded-lg px-3 py-0 text-left text-[10px] text-red-700 outline-none transition hover:bg-red-50 focus-visible:bg-red-50 disabled:opacity-50"
-                        [disabled]="unenrolling()" (click)="unenrollSelectedUsers($event)"> {{unenrolling() ? 'Unenrolling…' : selectedCount() > 1 ? 'Unenroll selected' : 'Unenroll'
-                        }}
-                      </button>
-                    </div>
+                    <div class="mx-2 my-1 h-px bg-neutral-100"></div>
                     }
+
+                    <button data-item type="button" role="menuitem"
+                      class="group flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left outline-none transition-colors duration-200 hover:bg-red-50 focus-visible:bg-red-50 disabled:opacity-50"
+                      [disabled]="unenrolling()" (click)="unenrollSelectedUsers($event, enrollment.userId)">
+                      <span data-icon
+                        class="grid size-7 shrink-0 place-items-center rounded-lg bg-red-50 text-red-600 transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-red-600 group-hover:text-white">
+                        @if (unenrolling()) {
+                        <svg class="size-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.5" aria-hidden="true">
+                          <path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round" />
+                        </svg>
+                        } @else {
+                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5" />
+                        </svg>
+                        }
+                      </span>
+                      <span class="min-w-0">
+                        <span class="block text-[11px] font-medium text-red-700">{{ unenrollLabel(enrollment.userId) }}</span>
+                        <span class="block text-[9px] text-red-400/80">Remove course access</span>
+                      </span>
+                    </button>
                   </div>
+                  }
+                </div>
                 }
               </td>
             </tr>
