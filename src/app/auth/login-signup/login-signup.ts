@@ -3,9 +3,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   afterNextRender,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -17,7 +19,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TimeoutError, finalize, timeout } from 'rxjs';
 import { AuthService, TwoFactorChallenge } from '../../services/auth';
 import { CheckoutService } from '../../services/checkout.service';
@@ -209,7 +211,7 @@ const safeServerMessage = (error: HttpErrorResponse, fallback: string): string =
 
 @Component({
   selector: 'app-login-signup',
-  imports: [ReactiveFormsModule, NgTemplateOutlet],
+  imports: [ReactiveFormsModule, NgTemplateOutlet, RouterLink],
   templateUrl: './login-signup.html',
   styleUrl: './login-signup.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -224,6 +226,8 @@ export class LoginSignup {
   private readonly pendingSignup = inject(PendingSignupService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
+  /** Scroll container; every view opens from the top, like a separate page. */
+  private readonly page = viewChild<ElementRef<HTMLElement>>('page');
   private cooldownTimer: ReturnType<typeof setInterval> | undefined;
 
   /* ---- Template-facing constants ---- */
@@ -406,6 +410,7 @@ export class LoginSignup {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const view = params.get('view');
       this.activeView.set(view === 'login' || view === 'forgot' ? view : 'signup');
+      this.page()?.nativeElement.scrollTo(0, 0);
     });
 
     // Editing the forgot-password email clears stale server state.
@@ -714,10 +719,12 @@ export class LoginSignup {
         )
         .subscribe({
           next: () => this.onSignupSuccess(value.email.trim().toLowerCase(), value.password),
-          error: (error: HttpErrorResponse) =>
+          error: (error: HttpErrorResponse) => {
+            if (this.showTakenErrors(error)) return;
             this.signupError.set(
               getInviteErrorMessage(error, 'Unable to complete signup. Please try again.'),
-            ),
+            );
+          },
         });
       return;
     }
@@ -760,21 +767,36 @@ export class LoginSignup {
       return;
     }
 
-    const rawMessage = String(error?.error?.message ?? '');
-    if (/(?:phone|mobile).*(?:already|registered|taken|exists)/i.test(rawMessage)) {
-      this.signupForm.controls.phoneNumber.markAsTouched();
-      this.phoneTaken.set(true);
-      return;
-    }
-    if (error.status === 409 || /email(?: id)?.*(?:already exists|registered|taken)/i.test(rawMessage)) {
-      this.signupForm.controls.email.markAsTouched();
-      this.emailTaken.set(true);
-      return;
-    }
+    // A 409 that names neither field is treated as a duplicate email.
+    if (this.showTakenErrors(error, error.status === 409)) return;
 
     this.signupError.set(
       safeServerMessage(error, 'Account creation failed. Please check your details and try again.'),
     );
+  }
+
+  /**
+   * Shows "already registered" under Email, Phone Number, or both,
+   * based on what the server message says. Returns false if it is not a duplicate error.
+   */
+  private showTakenErrors(error: HttpErrorResponse, emailByDefault = false): boolean {
+    const message = String(error?.error?.message ?? '');
+    const duplicate =
+      error.status === 409 || /already|registered|taken|exists|in use|duplicate/i.test(message);
+    if (!duplicate) return false;
+
+    const phone = /phone|mobile|contact (?:number|no)/i.test(message);
+    const email = /e-?mail/i.test(message) || (!phone && emailByDefault);
+
+    if (phone) {
+      this.signupForm.controls.phoneNumber.markAsTouched();
+      this.phoneTaken.set(true);
+    }
+    if (email) {
+      this.signupForm.controls.email.markAsTouched();
+      this.emailTaken.set(true);
+    }
+    return phone || email;
   }
 
   private goAfterLogin(user: Parameters<typeof homeRouteFor>[0] & { companyAdmin?: boolean }): void {

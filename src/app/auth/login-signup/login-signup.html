@@ -1,11 +1,13 @@
-<main class="relative h-screen overflow-hidden bg-[#f4f4f4]">
-  <!-- Logo: top-right corner (one place for Signup / Login / Verify / Forgot) -->
-  <img src="imgcomponent/trans logo 1.png" alt="VativaHub" class="absolute right-8 top-6 z-20 h-12 w-auto sm:right-12 sm:top-8" />
+<main #page class="relative h-dvh overflow-auto bg-[#f4f4f4]">
+  <!-- Logo: top-right corner, click goes to the website -->
+  <a routerLink="/" class="absolute right-6 top-6 z-20 rounded-md sm:right-5 sm:top-8" aria-label="Go to VativaHub website">
+    <img src="imgcomponent/trans logo 1.png" alt="VativaHub" class="h-20 w-auto sm:h-20" />
+  </a>
 
-  <div class="grid h-screen w-full grid-cols-1 md:grid-cols-[38%_62%]">
+  <div class="grid min-h-full w-full grid-cols-1 md:grid-cols-[38%_62%]">
     <!-- Left: animated image columns (desktop only) -->
     <!-- Rendered only on md+ screens (so mobile never downloads them); fades in and starts sliding only after all images are decoded -->
-    <div class="relative hidden h-screen overflow-hidden bg-[#f4f4f4] md:block" aria-hidden="true">
+    <div class="sticky top-0 hidden h-dvh self-start overflow-hidden bg-[#f4f4f4] md:block" aria-hidden="true">
       @if (showSlides()) {
       <div class="slides absolute inset-0 flex gap-[12%] pl-[8%]" [class.is-ready]="slidesReady()">
         <div class="image-column flex min-w-0 flex-1 flex-col gap-8 self-start pb-8">
@@ -22,8 +24,8 @@
       }
     </div>
 
-    <!-- Right: scrollable form column -->
-    <div class="relative h-screen overflow-y-auto bg-[#f4f4f4]">
+    <!-- Right: form column (the whole page scrolls) -->
+    <div class="relative min-w-0 bg-[#f4f4f4]">
       <div class="form-column h-auto w-full">
         <!-- Sign Up -->
         @if (activeView() === 'signup') {
@@ -55,7 +57,7 @@
               }
             </div>
 
-            <div class="mt-8 grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+            <div class="mt-8 grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
               <!-- First name -->
               <div class="relative">
                 <label class="sr-only" for="firstName">First Name</label>
@@ -140,7 +142,7 @@
                 @if (fieldError('confirmPassword'); as message) {
                   <p class="absolute left-1 top-full z-10 mt-0.5 text-[9px] leading-tight text-red-600" role="alert">{{ message }}</p>
                 } @else if (signupForm.hasError('passwordsMismatch') && signupControls.confirmPassword.touched) {
-                  <p class="absolute left-1 top-full z-10 mt-0.5 text-[9px] leading-tight text-red-600" role="alert">Confirm Password does not match the Password field.</p>
+                  <p class="absolute left-1 top-full z-10 mt-0.5 text-[9px] leading-tight text-red-600" role="alert">The passwords you entered do not match.</p>
                 }
               </div>
             </div>
@@ -242,7 +244,7 @@
               </div>
             </div>
 
-            <div class="mt-6 flex items-center justify-between text-[9px] text-[#333]">
+            <div class="mt-6 flex items-center justify-between text-[13px] text-[#333]">
               <label class="flex cursor-pointer items-center gap-2">
                 <input type="checkbox" formControlName="rememberMe" class="h-4 w-4 cursor-pointer appearance-none rounded-sm bg-white outline-none checked:bg-[radial-gradient(circle,#41ACC0CC_0,#41ACC0CC_42%,transparent_48%)] focus-visible:ring-2 focus-visible:ring-neutral-300" />Remember Me
               </label>
@@ -250,7 +252,7 @@
             </div>
 
             <div class="mt-10 text-center">
-              <button type="submit" [disabled]="loggingIn() || !loginForm.controls.email.value.trim() || !loginForm.controls.password.value" [attr.aria-busy]="loggingIn()" class="h-11 min-w-[190px] cursor-pointer rounded-full border border-transparent bg-white px-8 text-sm text-[#333] transition-all duration-300 ease-out enabled:hover:border-[#7fb9c7] enabled:hover:bg-[#4694A4] enabled:hover:text-[#f4fbfc] enabled:hover:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] enabled:focus-visible:border-[#7fb9c7] enabled:focus-visible:bg-[#4694A4] enabled:focus-visible:text-[#f4fbfc] enabled:focus-visible:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50">{{ loggingIn() ? 'Logging…' : 'Login' }}</button>
+              <button type="submit" [disabled]="loggingIn() || !loginForm.controls.email.value.trim() || !loginForm.controls.password.value" [attr.aria-busy]="loggingIn()" class="h-11 min-w-[190px] cursor-pointer rounded-full border border-transparent bg-white px-8 text-sm text-[#333] transition-all duration-300 ease-out enabled:hover:border-[#7fb9c7] enabled:hover:bg-[#4694A4] enabled:hover:text-[#f4fbfc] enabled:hover:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] enabled:focus-visible:border-[#7fb9c7] enabled:focus-visible:bg-[#4694A4] enabled:focus-visible:text-[#f4fbfc] enabled:focus-visible:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50">Login</button>
               @if (signupCompleted()) { <p class="mt-3 text-xs text-emerald-700" role="status">Account created successfully. You can now log in.</p> }
               @if (loginError()) { <p class="mt-3 text-xs text-red-600" role="alert">{{ loginError() }}</p> }
               <p class="mt-7 text-xs text-[#333]">Don't have an account? <button type="button" class="cursor-pointer text-[#41ACC0CC] hover:underline" (click)="showView('signup')">Sign up</button></p>
