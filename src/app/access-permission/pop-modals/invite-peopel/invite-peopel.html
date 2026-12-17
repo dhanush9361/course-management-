@@ -39,7 +39,7 @@
         <input
           formControlName="email"
           class="h-12 w-full rounded-xl bg-[#f6f6f6] px-4 text-xs text-gray-800 outline-none ring-[#62b9c8]/30 focus:ring-2"
-          placeholder="Sample@gmail.com"
+          placeholder="sample@domain.com"
           type="email"
         />
       </label>
@@ -136,7 +136,7 @@
         <button
           (click)="requestCancel()"
           [disabled]="submitting()"
-          class="h-11 w-32 cursor-pointer rounded-full bg-[#f6f6f6] text-xs font-medium text-gray-600 transition hover:bg-[#ececec] disabled:cursor-not-allowed disabled:opacity-50"
+          class="h-11 w-32 cursor-pointer rounded-full border-0 border-transparent bg-[#f6f6f6] text-xs text-[#333] transition-all duration-300 ease-out enabled:hover:border-[#7fb9c7] enabled:hover:bg-[#4694A4] enabled:hover:text-[#f4fbfc] enabled:hover:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] enabled:focus-visible:border-[#7fb9c7] enabled:focus-visible:bg-[#4694A4] enabled:focus-visible:text-[#f4fbfc] enabled:focus-visible:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           type="button"
         >
           Cancel
@@ -144,7 +144,7 @@
         <button
           [disabled]="submitting()"
           [class.invite-submit-button-ready]="form().controls['email'].valid"
-          class="h-11 w-32 cursor-pointer rounded-full bg-[#f6f6f6] text-xs font-medium text-gray-700 hover:bg-[#41ACC0] hover:text-gray-600 transition disabled:cursor-not-allowed disabled:opacity-50"
+          class="h-11 w-32 cursor-pointer rounded-full border-0 border-transparent bg-[#f6f6f6] text-xs text-[#333] transition-all duration-300 ease-out enabled:hover:border-[#7fb9c7] enabled:hover:bg-[#4694A4] enabled:hover:text-[#f4fbfc] enabled:hover:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] enabled:focus-visible:border-[#7fb9c7] enabled:focus-visible:bg-[#4694A4] enabled:focus-visible:text-[#f4fbfc] enabled:focus-visible:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           type="submit"
         >
           {{ submitting() ? 'Sending…' : 'Send Invite' }}

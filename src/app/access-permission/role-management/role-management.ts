@@ -72,6 +72,20 @@ export class RoleManagement implements OnInit {
   readonly roleUsersLoading = signal(false);
   readonly roleUsersError = signal<string | null>(null);
 
+  // "View users" screen: Switch Role / Remove
+  /** Email of the row whose Switch Role menu is open. */
+  readonly switchMenuFor = signal<string | null>(null);
+  /** User + target role waiting for the "Switch role?" confirmation. */
+  readonly pendingSwitch = signal<{ user: RoleUser; role: Role } | null>(null);
+  /** User waiting for the "Delete user?" confirmation. */
+  readonly pendingRemove = signal<RoleUser | null>(null);
+  readonly userActionBusy = signal(false);
+  /** Roles a user of the open role can be moved to (every other active role). */
+  readonly switchTargets = computed(() => {
+    const current = this.viewingRoleUsers();
+    return this.activeRoles().filter((role) => role.id !== current?.id);
+  });
+
   readonly dialog = signal<DialogKind>(null);
   readonly permissionStep = signal(false);
   readonly selectedRole = signal<Role | null>(null);
@@ -181,6 +195,7 @@ export class RoleManagement implements OnInit {
   @HostListener('document:click')
   onDocumentClick(): void {
     this.roleFilterOpen.set(false);
+    this.switchMenuFor.set(null);
   }
 
   manageCourses(): void {
@@ -259,6 +274,7 @@ export class RoleManagement implements OnInit {
     this.viewingRoleUsers.set(role);
     this.roleUsers.set([]);
     this.roleUsersError.set(null);
+    this.switchMenuFor.set(null);
     this.roleUsersLoading.set(true);
     this.roleService
       .getUsers(role.id)
@@ -274,6 +290,101 @@ export class RoleManagement implements OnInit {
     this.viewingRoleUsers.set(null);
     this.roleUsers.set([]);
     this.roleUsersError.set(null);
+    this.switchMenuFor.set(null);
+    this.pendingSwitch.set(null);
+    this.pendingRemove.set(null);
+  }
+
+  /** Name shown in the confirm popups / messages (invited rows have no name). */
+  userDisplayName(user: RoleUser): string {
+    return user.name && user.name !== '-' ? user.name : user.email;
+  }
+
+  /** "Switch Role" button of a row: opens / closes its list of roles. */
+  toggleSwitchMenu(user: RoleUser): void {
+    if (!this.isAdmin() || user.id === null) return;
+    this.switchMenuFor.update((current) => (current === user.email ? null : user.email));
+  }
+
+  /** A role was picked in the menu: ask for confirmation first. */
+  chooseSwitchRole(user: RoleUser, role: Role): void {
+    this.switchMenuFor.set(null);
+    this.pendingSwitch.set({ user, role });
+  }
+
+  cancelSwitch(): void {
+    if (this.userActionBusy()) return;
+    this.pendingSwitch.set(null);
+  }
+
+  confirmSwitch(): void {
+    const pending = this.pendingSwitch();
+    const fromRole = this.viewingRoleUsers();
+    if (!pending || !fromRole || pending.user.id === null || this.userActionBusy()) return;
+
+    this.userActionBusy.set(true);
+    this.roleService
+      .changeUserRole(pending.user.id, pending.role.id)
+      .pipe(finalize(() => this.userActionBusy.set(false)))
+      .subscribe({
+        next: () => {
+          this.pendingSwitch.set(null);
+          // The user now belongs to another role, so he leaves this list.
+          this.roleUsers.update((list) => list.filter((u) => u.id !== pending.user.id));
+          this.adjustAssignedUsers(fromRole.id, -1);
+          this.adjustAssignedUsers(pending.role.id, 1);
+          this.flashSuccess(`${this.userDisplayName(pending.user)} moved to "${pending.role.name}".`);
+        },
+        error: (err) => {
+          this.pendingSwitch.set(null);
+          this.flashError(getApiErrorMessage(err, 'Unable to switch the role. Please try again.'));
+        },
+      });
+  }
+
+  /** Remove icon of a row: ask for confirmation first. */
+  requestRemoveUser(user: RoleUser): void {
+    if (!this.isAdmin() || user.id === null || this.userActionBusy()) return;
+    this.pendingRemove.set(user);
+  }
+
+  cancelRemoveUser(): void {
+    if (this.userActionBusy()) return;
+    this.pendingRemove.set(null);
+  }
+
+  confirmRemoveUser(): void {
+    const user = this.pendingRemove();
+    const fromRole = this.viewingRoleUsers();
+    if (!user || !fromRole || user.id === null || this.userActionBusy()) return;
+
+    this.userActionBusy.set(true);
+    this.roleService
+      .removeUser(user.id)
+      .pipe(finalize(() => this.userActionBusy.set(false)))
+      .subscribe({
+        next: () => {
+          this.pendingRemove.set(null);
+          this.roleUsers.update((list) => list.filter((u) => u.id !== user.id));
+          this.adjustAssignedUsers(fromRole.id, -1);
+          this.flashSuccess(`${this.userDisplayName(user)} was deleted.`);
+        },
+        error: (err) => {
+          this.pendingRemove.set(null);
+          this.flashError(getApiErrorMessage(err, 'Unable to delete this user. Please try again.'));
+        },
+      });
+  }
+
+  /** Keeps the "Assigned Users" column of the role list right without reloading it. */
+  private adjustAssignedUsers(roleId: number, delta: number): void {
+    this.roles.update((list) =>
+      list.map((role) =>
+        role.id === roleId
+          ? { ...role, assignedUsers: Math.max(0, (role.assignedUsers ?? 0) + delta) }
+          : role,
+      ),
+    );
   }
 
   openRole(role?: Role): void {
@@ -626,6 +737,14 @@ export class RoleManagement implements OnInit {
   private flashSuccess(message: string): void {
     this.success.set(message);
     setTimeout(() => this.success.set(null), 3000);
+  }
+
+  /** Red toast that goes away by itself (the popups already closed, so nothing else would clear it). */
+  private flashError(message: string): void {
+    this.actionError.set(message);
+    setTimeout(() => {
+      if (this.actionError() === message) this.actionError.set(null);
+    }, 4000);
   }
 
   readonly pageSize = 10;

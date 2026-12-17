@@ -47,12 +47,12 @@
         aria-describedby="role-name-guidance"
       />
       <datalist id="accepted-role-names">
-        @for (roleName of acceptedRoleNames; track roleName) {
+        @for (roleName of acceptedRoleNames(); track roleName) {
           <option [value]="roleName"></option>
         }
       </datalist>
       <div id="role-name-guidance" class="text-[10px] text-neutral-500">
-        Choose a suggested role or enter another role name.
+        Enter a role name.
         {{ 50 - (form().controls['roleName'].value?.length ?? 0) }} characters remaining
    
       </div>
@@ -77,15 +77,16 @@
       <div class="flex justify-center gap-5 pt-6">
         <button
           (click)="requestCancel()"
-          class="h-11 w-36 cursor-pointer rounded-lg bg-[#f6f6f6] text-xs font-medium text-gray-600 transition hover:bg-[#ececec]"
+          class="h-11 w-36 cursor-pointer rounded-full border-0 border-transparent bg-[#f6f6f6] text-xs text-[#333] transition-all duration-300 ease-out hover:border-[#7fb9c7] hover:bg-[#4694A4] hover:text-[#f4fbfc] hover:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:border-[#7fb9c7] focus-visible:bg-[#4694A4] focus-visible:text-[#f4fbfc] focus-visible:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:outline-none"
           type="button"
         >
-          Cancel</button>
-              <button
-            class="h-11 w-36 cursor-pointer rounded-full border-0 border-transparent bg-[#f6f6f6] text-xs text-[#333] transition-all duration-300 ease-out hover:border-[#7fb9c7] hover:bg-[#4694A4] hover:text-[#f4fbfc] hover:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:border-[#7fb9c7] focus-visible:bg-[#4694A4] focus-visible:text-[#f4fbfc] focus-visible:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:outline-none"
-            type="submit">
-            Next ›
-          </button>
+          Cancel
+        </button>
+        <button
+          class="h-11 w-36 cursor-pointer rounded-full border-0 border-transparent bg-[#f6f6f6] text-xs text-[#333] transition-all duration-300 ease-out hover:border-[#7fb9c7] hover:bg-[#4694A4] hover:text-[#f4fbfc] hover:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:border-[#7fb9c7] focus-visible:bg-[#4694A4] focus-visible:text-[#f4fbfc] focus-visible:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:outline-none"
+          type="submit">
+          Next ›
+        </button>
       </div>
     </form>
   </section>

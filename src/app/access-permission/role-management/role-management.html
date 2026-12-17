@@ -12,68 +12,138 @@
 
   @if (success()) {
   <div
-    class="fixed left-1/2 top-6 z-[70] min-w-[150px] max-w-[40vw] -translate-x-1/2 rounded-xl bg-[#62b9c8] px-5 py-3 text-center text-sm font-medium text-white shadow-lg"
+    class="fixed left-1/2 top-6 z-[90] min-w-[150px] max-w-[40vw] -translate-x-1/2 rounded-xl bg-[#62b9c8] px-5 py-3 text-center text-sm font-medium text-white shadow-lg"
     role="status">
     {{ success() }}
   </div>
   }
   @if (actionError() && !dialog()) {
   <div
-    class="fixed left-1/2 top-6 z-[70] min-w-[150px] max-w-[40vw] -translate-x-1/2 rounded-xl bg-red-600 px-5 py-3 text-center text-sm font-medium text-white shadow-lg"
+    class="fixed left-1/2 top-6 z-[90] min-w-[150px] max-w-[40vw] -translate-x-1/2 rounded-xl bg-red-600 px-5 py-3 text-center text-sm font-medium text-white shadow-lg"
     role="alert">
     {{ actionError() }}
   </div>
   }
 
   <main class="relative z-10 px-4 pb-7 sm:px-6 lg:px-10">
-    @if (viewingRoleUsers(); as role) {
-    <div class="mb-5 flex items-center gap-4">
+  @if (viewingRoleUsers(); as role) {
+<div class="mb-5 flex items-center justify-between gap-4">
+  <div>
+    <h1 class="text-xl font-semibold 2xl:text-[25px]">{{ role.name }}</h1>
+    <h2 class="mt-1 mb-4 text-sm font-semibold">View {{ role.name }} Details and Information</h2>
+  </div>
 
-      <div>
-        <h1 class="text-xl font-semibold 2xl:text-[25px]">{{ role.name }}</h1>
-        <h2 class="mt-1 mb-4 text-sm font-semibold">View {{ role.name }} Details and Information</h2>
-      </div>
-    </div>
-
+  <button
+    type="button"
+    class="flex h-10 cursor-pointer items-center gap-2 rounded-full border-0 border-transparent bg-white px-6 text-xs text-[#333] transition-all duration-300 ease-out enabled:hover:border-[#7fb9c7] enabled:hover:bg-[#4694A4] enabled:hover:text-[#f4fbfc] enabled:hover:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] enabled:focus-visible:bg-[#4694A4] enabled:focus-visible:text-[#f4fbfc] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+    [disabled]="!isAdmin()"
+    [attr.aria-label]="'Invite people to ' + role.name"
+    (click)="openInvite(role)"
+  >
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" />
+    </svg>
+    Invite People
+  </button>
+</div>
     <section class="flex min-h-[520px] flex-col overflow-hidden rounded-2xl bg-white" [attr.aria-label]="'Details for ' + role.name">
       <div class="min-h-0 flex-1 overflow-y-auto">
         <table class="w-full table-fixed border-separate border-spacing-0 text-left text-xs">
-          <colgroup><col class="w-[30%]" /><col class="w-[38%]" /><col class="w-[18%]" /><col class="w-[14%]" /></colgroup>
-          <thead>
-            <tr>
-              <th class="sticky top-0 z-10 truncate border-b border-[#ededed] bg-white px-6 py-4 font-semibold">User Name</th>
-              <th class="sticky top-0 z-10 truncate border-b border-[#ededed] bg-white px-6 py-4 font-semibold">Email Address</th>
-              <th class="sticky top-0 z-10 truncate border-b border-[#ededed] bg-white px-6 py-4 font-semibold">Status</th>
-              <th class="sticky top-0 z-10 truncate border-b border-[#ededed] bg-white px-6 py-4 font-semibold">More Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            @if (roleUsersLoading()) {
-            <tr>
-              <td colspan="4" class="px-6 py-6 text-center text-xs text-[#9a9a9a]">Loading users…</td>
-            </tr>
-            } @else if (roleUsersError()) {
-            <tr>
-              <td colspan="4" class="px-6 py-6 text-center text-xs text-red-600">{{ roleUsersError() }}</td>
-            </tr>
-            } @else {
-            @for (user of roleUsers(); track user.email) {
-            <tr class="h-[56px] transition hover:bg-[#fafafa]">
-              <td class="truncate px-6">{{ user.name }}</td>
-              <td class="truncate px-6">{{ user.email }}</td>
-              <td class="px-6">{{ user.status }}</td>
-              <td class="px-6"></td>
-            </tr>
+  <colgroup>
+    <col class="w-[22%]" />
+    <col class="w-[30%]" />
+    <col class="w-[14%]" />
+    <col class="w-[20%]" />
+    <col class="w-[14%]" />
+  </colgroup>
+  <thead>
+    <tr>
+      <th class="sticky top-0 z-10 truncate border-b border-[#ededed] bg-white px-6 py-4 font-semibold">User Name</th>
+      <th class="sticky top-0 z-10 truncate border-b border-[#ededed] bg-white px-6 py-4 font-semibold">Email Address</th>
+      <th class="sticky top-0 z-10 truncate border-b border-[#ededed] bg-white px-6 py-4 font-semibold">Status</th>
+<th class="sticky top-0 z-10 truncate border-b border-[#ededed] bg-white pl-12 pr-6 py-4 font-semibold">Role</th>
+      <th class="sticky top-0 z-10 truncate border-b border-[#ededed] bg-white pl-3 px-6 py-4 font-semibold">More Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    @if (roleUsersLoading()) {
+    <tr>
+      <td colspan="5" class="px-6 py-6 text-center text-xs text-[#9a9a9a]">Loading users…</td>
+    </tr>
+    } @else if (roleUsersError()) {
+    <tr>
+      <td colspan="5" class="px-6 py-6 text-center text-xs text-red-600">{{ roleUsersError() }}</td>
+    </tr>
+    } @else {
+    @for (user of roleUsers(); track user.email) {
+    <tr class="h-[56px] transition hover:bg-[#fafafa]">
+      <td class="truncate px-6">{{ user.name }}</td>
+      <td class="truncate px-6">{{ user.email }}</td>
+      <td class="px-6">{{ user.status }}</td>
+      <td class="px-6">
+        @if (user.id !== null) {
+        <div class="relative inline-block" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="h-7 cursor-pointer rounded-full border-0 border-transparent bg-[#f6f6f6] px-3 text-[11px] text-[#333] transition-all duration-300 ease-out enabled:hover:border-[#7fb9c7] enabled:hover:bg-[#4694A4] enabled:hover:text-[#f4fbfc] enabled:focus-visible:bg-[#4694A4] enabled:focus-visible:text-[#f4fbfc] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            [disabled]="!isAdmin()"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="switchMenuFor() === user.email"
+            [attr.aria-label]="'Switch role of ' + userDisplayName(user)"
+            (click)="toggleSwitchMenu(user)"
+          >
+            Switch Role
+          </button>
+          @if (switchMenuFor() === user.email) {
+          <div
+            role="menu"
+            aria-label="Available roles"
+            class="absolute left-0 top-full z-20 mt-1 max-h-56 w-48 overflow-y-auto rounded-xl border border-gray-100 bg-white py-2 shadow-[0_12px_18px_rgba(0,0,0,.16)]"
+          >
+            @for (target of switchTargets(); track target.id) {
+            <button
+              type="button"
+              role="menuitem"
+              class="flex min-h-9 w-full cursor-pointer items-center px-4 text-left text-xs text-gray-800 transition hover:bg-gray-50 focus-visible:bg-gray-50 focus-visible:outline-none"
+              (click)="chooseSwitchRole(user, target)"
+            >
+              {{ target.name }}
+            </button>
             } @empty {
-            <tr>
-              <td colspan="4" class="px-6 py-6 text-center text-xs text-[#9a9a9a]">
-                No users have this role yet.
-              </td>
-            </tr>
+            <div class="px-4 py-3 text-xs text-gray-500">No other active roles</div>
             }
-            }
-          </tbody>
-        </table>
+          </div>
+          }
+        </div>
+        }
+      </td>
+      <td class="px-6">
+        @if (user.id !== null) {
+        <button
+          type="button"
+          class="grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-[#61b7c5] text-white shadow-sm outline-none transition hover:bg-red-500 focus-visible:ring-2 focus-visible:ring-red-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#61b7c5]"
+          [disabled]="!isAdmin()"
+          [attr.aria-label]="'Delete ' + userDisplayName(user)"
+          title="Delete user from the platform"
+          (click)="requestRemoveUser(user)"
+        >
+          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5" />
+          </svg>
+        </button>
+        }
+      </td>
+    </tr>
+    } @empty {
+    <tr>
+      <td colspan="5" class="px-6 py-6 text-center text-xs text-[#9a9a9a]">
+        No users have this role yet.
+      </td>
+    </tr>
+    }
+    }
+  </tbody>
+</table>
       </div>
     </section>
     } @else {
@@ -163,13 +233,8 @@
           </svg>
         </button>
       </div>
-      <button (click)="openInvite()" [disabled]="!isAdmin()"
-        class="ml-auto h-10 cursor-pointer rounded-full border-0 border-transparent bg-white px-7 text-xs text-[#333] transition-all duration-300 ease-out enabled:hover:border-[#7fb9c7] enabled:hover:bg-[#4694A4] enabled:hover:text-[#f4fbfc] enabled:hover:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] enabled:focus-visible:border-[#7fb9c7] enabled:focus-visible:bg-[#4694A4] enabled:focus-visible:text-[#f4fbfc] enabled:focus-visible:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-        type="button" aria-label="Invite People">
-        Invite People
-      </button>
       <button (click)="openRole()" [disabled]="!isAdmin()"
-        class="h-10 cursor-pointer rounded-full border-0 border-transparent bg-white px-7 text-xs text-[#333] transition-all duration-300 ease-out enabled:hover:border-[#7fb9c7] enabled:hover:bg-[#4694A4] enabled:hover:text-[#f4fbfc] enabled:hover:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] enabled:focus-visible:border-[#7fb9c7] enabled:focus-visible:bg-[#4694A4] enabled:focus-visible:text-[#f4fbfc] enabled:focus-visible:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+        class="ml-auto h-10 cursor-pointer rounded-full border-0 border-transparent bg-white px-7 text-xs text-[#333] transition-all duration-300 ease-out enabled:hover:border-[#7fb9c7] enabled:hover:bg-[#4694A4] enabled:hover:text-[#f4fbfc] enabled:hover:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] enabled:focus-visible:border-[#7fb9c7] enabled:focus-visible:bg-[#4694A4] enabled:focus-visible:text-[#f4fbfc] enabled:focus-visible:shadow-[0_8px_18px_-2px_rgba(70,160,180,0.65),0_3px_8px_rgba(120,200,215,0.3)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         type="button">
         + Create Role
       </button>
@@ -201,26 +266,35 @@
           </thead>
           <tbody>
             @for (role of filteredRoles(); track role.id) {
-            <tr class="h-[68px] transition hover:bg-[#fafafa]">
+            <tr
+              class="h-[68px] transition hover:bg-[#fafafa]"
+              [class.cursor-pointer]="isAdmin()"
+              (click)="isAdmin() && openRoleUsers(role)"
+            >
               <td class="px-8">
-                <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  class="flex cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left text-xs text-inherit outline-none transition hover:text-[#459aa7] focus-visible:ring-2 focus-visible:ring-[#61b7c5]/50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-inherit"
+                  [disabled]="!isAdmin()"
+                  [attr.aria-label]="'View users assigned to ' + role.name"
+                >
                   <span
                     class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#62b9c8] to-[#324f65] text-[10px] font-semibold text-white">{{
                     role.name.charAt(0) }}</span><span>{{ role.name }}</span>
-                </div>
+                </button>
               </td>
               <td class="px-4" [attr.data-assigned-users]="role.id">{{ assignedUserCount(role) }}</td>
               <td class="px-4">{{ role.status }}</td>
               <td class="px-4">{{ relativeLastActive(role) }}</td>
-              <td class="px-4">
+              <td class="px-4" (click)="$event.stopPropagation()">
                 <div class="flex items-center gap-2">
                   <button
                     type="button"
                     class="grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-[#61b7c5] text-white shadow-sm outline-none transition hover:bg-[#459aa7] focus-visible:ring-2 focus-visible:ring-[#61b7c5]/50 disabled:cursor-not-allowed disabled:opacity-50"
                     [disabled]="!isAdmin()"
-                    [attr.aria-label]="'View users assigned to ' + role.name"
-                    title="View users assigned to role"
-                    (click)="openRoleUsers(role)"
+                    [attr.aria-label]="'Invite people to ' + role.name"
+                    title="Invite people to role"
+                    (click)="openInvite(role)"
                   >
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" />
@@ -278,12 +352,12 @@
 <app-invite-peopel [form]="inviteForm" [submitting]="submitting()" [error]="actionError()" [roles]="activeRoles()"
   (cancelled)="closeDialog()" (submitted)="sendInvite()" />
 } @else {
-<app-create-role-modal [form]="roleForm" [editing]="!!editingId()" [error]="actionError()" (cancelled)="closeDialog()"
-  (continued)="nextToPermissions()" />
+<app-create-role-modal [form]="roleForm" [editing]="!!editingId()" [error]="actionError()" [existingRoles]="roles()"
+  (cancelled)="closeDialog()" (continued)="nextToPermissions()" />
 }
 }
 
-<!-- Delete confirmation popup -->
+<!-- Delete role confirmation popup -->
 @if (deleteTarget(); as target) {
   <div class="fixed inset-0 z-[80] grid place-items-center bg-black/50 p-5 backdrop-blur-sm">
     <section class="w-[min(430px,92vw)] rounded-2xl bg-white p-7 shadow-2xl" role="alertdialog" aria-modal="true" aria-labelledby="delete-role-title" aria-describedby="delete-role-message">
@@ -292,6 +366,39 @@
       <div class="mt-6 flex w-full items-center justify-end gap-3">
         <button type="button" class="cursor-pointer rounded-lg bg-neutral-100 px-4 py-2 text-sm text-neutral-700 transition hover:bg-neutral-200" (click)="cancelDelete()">Cancel</button>
         <button type="button" class="cursor-pointer rounded-lg bg-[#ff5d59] px-4 py-2 text-sm text-white transition hover:bg-[#e5544c]" (click)="confirmDelete()">Delete role</button>
+      </div>
+    </section>
+  </div>
+}
+
+<!-- Switch role confirmation popup (Assign List) -->
+@if (pendingSwitch(); as pending) {
+  <div class="fixed inset-0 z-[80] grid place-items-center bg-black/25 p-5 backdrop-blur-[4px]">
+    <section class="w-[min(430px,92vw)] rounded-2xl bg-white p-7 shadow-2xl" role="alertdialog" aria-modal="true" aria-labelledby="switch-role-title" aria-describedby="switch-role-message">
+      <h2 id="switch-role-title" class="text-xl font-semibold">Switch role?</h2>
+      <p id="switch-role-message" class="mt-2 text-sm text-neutral-500">
+        Move "{{ userDisplayName(pending.user) }}" from "{{ viewingRoleUsers()?.name }}" to "{{ pending.role.name }}"?
+        The user will get the permissions of the new role.
+      </p>
+      <div class="mt-6 flex w-full items-center justify-end gap-3">
+        <button type="button" class="cursor-pointer rounded-lg bg-neutral-100 px-4 py-2 text-sm text-neutral-700 transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="userActionBusy()" (click)="cancelSwitch()">Cancel</button>
+        <button type="button" class="cursor-pointer rounded-lg bg-[#4694A4] px-4 py-2 text-sm text-white transition hover:bg-[#3a7f8d] disabled:cursor-not-allowed disabled:opacity-50" [disabled]="userActionBusy()" (click)="confirmSwitch()">{{ userActionBusy() ? 'Switching…' : 'Switch role' }}</button>
+      </div>
+    </section>
+  </div>
+}
+
+<!-- Delete user confirmation popup (Assign List) -->
+@if (pendingRemove(); as removing) {
+  <div class="fixed inset-0 z-[80] grid place-items-center bg-black/25 p-5 backdrop-blur-[4px]">
+    <section class="w-[min(430px,92vw)] rounded-2xl bg-white p-7 shadow-2xl" role="alertdialog" aria-modal="true" aria-labelledby="delete-user-title" aria-describedby="delete-user-message">
+      <h2 id="delete-user-title" class="text-xl font-semibold">Delete user?</h2>
+      <p id="delete-user-message" class="mt-2 text-sm text-neutral-500">
+        Delete "{{ userDisplayName(removing) }}" from the platform? The user will no longer be able to log in. This cannot be undone.
+      </p>
+      <div class="mt-6 flex w-full items-center justify-end gap-3">
+        <button type="button" class="cursor-pointer rounded-lg bg-neutral-100 px-4 py-2 text-sm text-neutral-700 transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="userActionBusy()" (click)="cancelRemoveUser()">Cancel</button>
+        <button type="button" class="cursor-pointer rounded-lg bg-[#ff5d59] px-4 py-2 text-sm text-white transition hover:bg-[#e5544c] disabled:cursor-not-allowed disabled:opacity-50" [disabled]="userActionBusy()" (click)="confirmRemoveUser()">{{ userActionBusy() ? 'Deleting…' : 'Delete user' }}</button>
       </div>
     </section>
   </div>

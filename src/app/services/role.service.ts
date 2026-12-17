@@ -135,6 +135,16 @@ export class RoleService {
     return this.http.get<RoleUser[]>(`${this.baseUrl}/${id}/users`);
   }
 
+  /** Assign List > Switch Role: moves one user to another role. */
+  changeUserRole(userId: number, roleId: number): Observable<RoleUser> {
+    return this.http.patch<RoleUser>(`${this.baseUrl}/users/${userId}/role`, { roleId });
+  }
+
+  /** Assign List > Remove: deletes the user from the platform. */
+  removeUser(userId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/users/${userId}`);
+  }
+
   create(request: RoleRequest): Observable<Role> {
     return this.http.post<Role>(this.baseUrl, request);
   }
