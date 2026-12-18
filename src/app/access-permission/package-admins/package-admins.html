@@ -24,16 +24,16 @@
     } @else {
       @if (formError()) { <p class="mb-3 text-xs text-red-600" role="alert">{{ formError() }}</p> }
 
-      <div class="grid gap-6 lg:grid-cols-2">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
         <!-- Admins already on this package -->
         <section class="flex min-h-[420px] flex-col rounded-2xl bg-white lg:max-h-[calc(108vh-260px)]" aria-label="Assigned admins">
           <h2 class="shrink-0 border-b border-[#ededed] px-6 py-5 text-sm font-semibold">Assigned admins ({{ assignedAdmins().length }})</h2>
-          <div class="min-h-0 flex-1 overflow-y-auto">
+          <div class="min-h-0 flex-1 overflow-auto">
             @if (!assignedAdmins().length) {
               <p class="px-6 py-6 text-xs text-[#9a9a9a]">No admins assigned to this package yet.</p>
             } @else {
-              <table class="w-full table-fixed border-separate border-spacing-0 text-left text-xs">
+              <table class="w-full min-w-[520px] table-fixed border-separate border-spacing-0 text-left text-xs">
                 <colgroup><col class="w-[24%]" /><col class="w-[30%]" /><col class="w-[22%]" /><col class="w-[24%]" /></colgroup>
                 <thead>
                   <tr>

@@ -20,7 +20,7 @@
         </button>
         @if (bulkOpen()) {
           <div role="menu" (click)="$event.stopPropagation()"
-               class="um-pop absolute right-0 top-12 z-30 w-52 origin-top-right rounded-2xl bg-white p-2 text-xs shadow-xl ring-1 ring-black/5">
+               class="um-pop absolute right-0 top-12 z-30 w-52 origin-top-right max-sm:left-0 max-sm:right-auto max-sm:origin-top-left rounded-2xl bg-white p-2 text-xs shadow-xl ring-1 ring-black/5">
             @for (item of visibleBulkItems(); track item.id) {
               <button type="button" role="menuitem" (click)="bulk(item.id)"
                       class="block w-full cursor-pointer rounded-xl px-3 py-2.5 text-left transition hover:bg-[#f6f6f6] focus-visible:bg-[#f6f6f6] focus-visible:outline-none"
@@ -35,7 +35,7 @@
     <section class="um-rise flex min-h-[calc(100vh-220px)] flex-col rounded-[20px] bg-white pb-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]" style="animation-delay: 60ms" aria-label="Users table">
       <!-- flex-1: the scroll area fills the whole white card, so the row menu has room -->
       <div class="um-scroll flex-1 overflow-x-auto">
-        <table class="w-full min-w-[860px] border-separate border-spacing-0 text-left text-xs">
+        <table class="w-full min-w-[860px] border-separate border-spacing-0 text-left text-xs [&_td:not(:first-child)]:pr-4">
           <thead>
             <tr class="[&>th]:border-b [&>th]:border-[#f0f0f0] [&>th]:py-6 [&>th]:text-[13px] [&>th]:font-medium">
               <th class="w-[7%] pl-7">

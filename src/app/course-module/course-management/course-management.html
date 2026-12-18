@@ -134,7 +134,7 @@
                 @if (cardThumbnail(course)) {
                   <img [src]="cardThumbnail(course)" [alt]="course.name + ' thumbnail'" class="h-full w-full scale-100 object-cover transition-transform duration-700 ease-out will-change-transform group-hover:scale-[1.20]" />
                 } @else {
-                  <div class="grid h-full w-full place-items-center bg-gradient-to-br from-slate-700 to-neutral-950 p-6 text-center text-3xl font-bold" aria-hidden="true">{{ course.name }}</div>
+                  <div class="flex h-full w-full items-start justify-center bg-gradient-to-br from-slate-700 to-neutral-950 px-6 pt-12 text-center text-2xl font-bold" aria-hidden="true"><span class="line-clamp-2">{{ course.name }}</span></div>
                 }
                 <div class="absolute inset-0 bg-gradient-to-b from-black/5 via-black/20 to-black/90"></div>
               </div>

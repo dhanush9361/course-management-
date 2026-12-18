@@ -1,7 +1,7 @@
 <div class="flex min-h-screen flex-col bg-[#f5f5f5]">
 
   <!-- ============ Global app header (same as admin-dashboard) ============ -->
-  <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 sm:gap-4 bg-[#f5f5f5] px-4 sm:px-6">
+  <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 sm:gap-4 bg-[#f5f5f5] px-4 max-[399px]:gap-1 max-[399px]:px-2 sm:px-6">
 
     <!-- Brand mark -->
     <a routerLink="/super-admin-dashboard" class="flex shrink-0 items-center gap-2" aria-label="Go to dashboard home">
@@ -10,7 +10,7 @@
         alt="VativaHub"
         class="h-9 w-9 shrink-0 object-contain"
       />
-      <span class="hidden leading-tight sm:block">
+      <span class="hidden leading-tight lg:block">
         <span class="block text-sm font-bold tracking-wide text-[#2f2f2f]">VATIVAHUB</span>
         <span class="block text-[9px] uppercase tracking-wider text-neutral-400">Global Development</span>
       </span>
@@ -24,7 +24,7 @@
       >
         <ol class="flex items-center">
           @for (crumb of breadcrumbs(); track crumb.label; let last = $last) {
-            <li class="flex items-center" [class.max-sm:hidden]="!last">
+            <li class="flex items-center" [class.max-xl:hidden]="!last">
               @if (last) {
                 <!-- Current page -->
                 <span
@@ -68,9 +68,9 @@
     }
 
     <!-- Everything else lives on the right: search, then the icon actions, then account -->
-    <div class="ml-auto flex items-center gap-3">
+    <div class="ml-auto flex items-center gap-3 max-[399px]:gap-1 md:min-w-0">
       <!-- Global search -->
-      <label class="hidden h-10 w-56 min-w-0 shrink items-center rounded-lg border border-neutral-200 bg-white px-4 text-xs sm:flex md:w-64 lg:w-72">
+      <label class="hidden h-10 w-56 min-w-0 shrink items-center rounded-lg border border-neutral-200 bg-white px-4 text-xs sm:flex md:w-40 lg:w-56 xl:w-72">
         <svg viewBox="0 0 24 24" class="mr-2 h-4 w-4 shrink-0 fill-none stroke-[#999]" stroke-width="1.8" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-4-4" />
@@ -204,7 +204,7 @@
           <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
           <path d="M9 22V12h6v10"></path>
         </svg>
-        <span class="text-[10px] leading-tight">Dashboard</span>
+        <span class="text-[10px] leading-tight sm:max-xl:text-[9px]">Dashboard</span>
       </a>
 
       <!-- Admins -->
@@ -220,7 +220,7 @@
           <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
           <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
         </svg>
-        <span class="text-[10px] leading-tight">Admins</span>
+        <span class="text-[10px] leading-tight sm:max-xl:text-[9px]">Admins</span>
       </a>
 
       <!-- Package Management -->
@@ -236,7 +236,7 @@
           <path d="m3.3 7 8.7 5 8.7-5"></path>
           <path d="M12 22V12"></path>
         </svg>
-        <span class="text-[10px] leading-tight">Package</span>
+        <span class="text-[10px] leading-tight sm:max-xl:text-[9px]">Package</span>
       </a>
     </nav>
 

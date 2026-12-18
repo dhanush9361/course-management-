@@ -1,26 +1,26 @@
 <div class="flex min-h-screen flex-col bg-[#f5f5f5]">
 
   <!-- ============ Global app header ============ -->
-  <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 sm:gap-4 bg-[#f5f5f5] pl-1 pr-4 sm:pr-6">
+  <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-1 bg-[#f5f5f5] pl-1 pr-2 sm:gap-4 sm:pr-6">
 
     <!-- Brand mark -->
     <a routerLink="/admin-dashboard" class="flex shrink-0 items-center gap-2" aria-label="Go to dashboard home">
       <img
         src="/imgcomponent/trans%20logo%201.png"
         alt="VativaHub"
-        class="h-11 w-11 shrink-0 object-contain sm:h-16 sm:w-16"
+        class="h-11 w-11 shrink-0 object-contain max-[399px]:h-9 max-[399px]:w-9 sm:h-16 sm:w-16"
       />
     </a>
 
     <!-- Breadcrumb -->
     @if (breadcrumbs().length) {
       <nav
-        class="min-w-0 overflow-x-auto sm:ml-2 whitespace-nowrap [scrollbar-width:none] sm:ml-3 [&::-webkit-scrollbar]:hidden"
+        class="min-w-0 overflow-x-auto whitespace-nowrap [scrollbar-width:none] sm:ml-3 [&::-webkit-scrollbar]:hidden"
         aria-label="Breadcrumb"
       >
         <ol class="flex items-center">
           @for (crumb of breadcrumbs(); track crumb.label; let last = $last) {
-            <li class="flex items-center" [class.max-sm:hidden]="!last">
+            <li class="flex items-center" [class.max-xl:hidden]="!last" [class.max-2xl:hidden]="!last && isCompanyAdmin()">
               @if (last) {
                 <!-- Current page -->
                 <span
@@ -81,7 +81,7 @@
       <!-- Package "days left" pill: hangs from the top-centre of the header, visible on ALL screen sizes -->
       @if (packageCountdown(); as pc) {
         <div
-          class="pointer-events-auto absolute left-1/2 top-0 z-50 max-md:static max-md:shrink-0 max-md:translate-x-0 max-md:gap-1.5 max-md:rounded-full max-md:px-2 max-md:py-1 max-md:shadow-none flex -translate-x-1/2 items-center justify-center gap-3 whitespace-nowrap rounded-b-2xl border border-t-0 border-white/40 px-4 py-2.5 text-white shadow-[0_8px_18px_-4px_rgba(70,160,180,0.55)] transition-colors duration-300 sm:gap-5 sm:px-7"
+          class="mx-auto flex shrink-0 items-center justify-center gap-3 self-start whitespace-nowrap rounded-b-2xl border border-t-0 border-white/40 px-4 py-2.5 text-white shadow-[0_8px_18px_-4px_rgba(70,160,180,0.55)] transition-colors duration-300 max-lg:gap-1.5 max-lg:self-center max-lg:rounded-full max-lg:px-2 max-lg:py-1 max-lg:shadow-none xl:gap-5 xl:px-7"
           [class]="pc.expired || pc.expiringSoon
             ? 'bg-gradient-to-b from-[#ff8a80] to-[#ff5a5f]'
             : 'bg-gradient-to-b from-[#6fc3d1] to-[#4694A4]'"
@@ -92,14 +92,14 @@
           @if (pc.expired) {
             <span class="text-[13px] font-semibold sm:text-[15px]">Package expired</span>
           } @else {
-            <span class="text-[13px] font-semibold tabular-nums sm:text-[15px]">{{ pc.daysLabel }}</span>
-            <span class="text-[13px] font-semibold tabular-nums sm:text-[15px]">{{ pc.hours }} Hrs</span>
+            <span class="text-[13px] font-semibold tabular-nums max-sm:text-[11px] sm:text-[15px]">{{ pc.daysLabel }}</span>
+            <span class="text-[13px] font-semibold tabular-nums max-sm:hidden sm:text-[15px]">{{ pc.hours }} Hrs</span>
           }
         </div>
       } @else {
         <!-- Shown when the admin has no package (or the API has not answered yet) -->
         <div
-          class="absolute left-1/2 top-0 z-50 max-md:static max-md:shrink-0 max-md:translate-x-0 max-md:rounded-full max-md:px-2 max-md:py-1 max-md:text-[11px] flex -translate-x-1/2 items-center justify-center whitespace-nowrap rounded-b-2xl border border-t-0 border-white/40 bg-neutral-400 px-4 py-2.5 text-[13px] font-semibold text-white sm:px-7 sm:text-[15px]"
+          class="mx-auto flex shrink-0 items-center justify-center self-start whitespace-nowrap rounded-b-2xl border border-t-0 border-white/40 bg-neutral-400 px-4 py-2.5 text-[13px] font-semibold text-white max-lg:self-center max-lg:rounded-full max-lg:px-2 max-lg:py-1 max-lg:text-[11px] xl:px-7 xl:text-[15px]"
           role="status"
         >
           No package
@@ -108,9 +108,9 @@
     }
 
     <!-- Everything else lives on the right: search, then the icon actions, then account -->
-    <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-3 md:shrink">
+    <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-3 md:min-w-0 md:shrink">
       <!-- Global search -->
-      <div #searchBox class="relative hidden w-56 min-w-0 shrink sm:block md:w-64 lg:w-72">
+      <div #searchBox class="relative hidden w-56 min-w-0 shrink sm:block md:w-40 xl:w-56 2xl:w-72">
         <label class="flex h-10 w-full items-center rounded-lg border border-neutral-200 bg-white px-4 text-xs">
           <svg viewBox="0 0 24 24" class="mr-2 h-4 w-4 shrink-0 fill-none stroke-[#999]" stroke-width="1.8" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
@@ -259,7 +259,7 @@
       <div #accountMenu class="relative">
         <button
           type="button"
-          class="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition hover:bg-black/5"
+          class="flex items-center gap-2 rounded-full py-1 pl-1 pr-1 transition sm:pr-3 hover:bg-black/5"
           aria-haspopup="menu"
           [attr.aria-expanded]="accountMenuOpen()"
           (click)="accountMenuOpen.set(!accountMenuOpen())"
@@ -419,7 +419,7 @@
               </svg>
             }
           }
-          <span class="text-[10px] leading-tight">{{ item.label }}</span>
+          <span class="text-[10px] leading-tight sm:max-xl:text-[9px]">{{ item.label }}</span>
         </a>
       }
     </nav>

@@ -16,7 +16,7 @@
     </p>
 
     <form class="mt-4 2xl:mt-5" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-      <div class="grid grid-cols-[1.3fr_1fr] gap-4">
+      <div class="grid grid-cols-[1.3fr_1fr] gap-4 max-sm:grid-cols-1">
         <!-- Package name (letters only: numbers, spaces and symbols are removed as you type) -->
         <div class="relative">
           <input formControlName="name" minlength="3" maxlength="100" placeholder=" "
