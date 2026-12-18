@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Special offer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  @media only screen and (max-width:620px) {
+    .px { padding-left:20px !important; padding-right:20px !important; }
+    .tagline { font-size:17px !important; line-height:24px !important; }
+    .stack { display:block !important; width:100% !important; }
+    .qr { padding:24px 0 0 !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f4f6f7;">
+<div style="display:none;max-height:0;overflow:hidden;">A new plan, {{packageName}}, is now live on Vativa Hub. Renew or upgrade today.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td align="center" style="padding:14px 8px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:660px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:'DM Sans',Arial,Helvetica,sans-serif;color:#333333;">
+
+  <!-- Header: logo (left) + tagline (centre) -->
+  <tr><td class="px" style="padding:22px 28px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td width="110" valign="top" align="left">
+          <img src="{{assetBaseUrl}}/vativa-logo.png" width="46" alt="Vativa Hub" style="display:block;border:0;width:46px;height:auto;">
+          <div style="padding-top:3px;color:#b8892b;font-size:8px;line-height:10px;font-weight:700;white-space:nowrap;">VATIVAHUB</div>
+          <div style="color:#8a6a2a;font-size:5px;line-height:7px;white-space:nowrap;">DESIGN &amp; DEVELOPMENT</div>
+        </td>
+        <td valign="top" align="center">
+          <div class="tagline" style="padding-top:14px;font-size:22px;line-height:30px;font-weight:700;color:#555555;">Unlock More. Pay Less. Learn Better.</div>
+        </td>
+        <td width="110" style="font-size:0;line-height:0;">&nbsp;</td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <!-- Banner -->
+  <tr><td class="px" align="center" style="padding:30px 44px 0;">
+    <img src="{{assetBaseUrl}}/offer-banner.png" width="572" alt="Vativa Hub plans" style="display:block;border:0;width:100%;max-width:572px;height:auto;border-radius:10px;">
+  </td></tr>
+
+  <!-- Message (left) + QR card (right) -->
+  <tr><td class="px" style="padding:34px 44px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td class="stack" valign="top" style="font-size:12px;line-height:22px;">
+          <h1 style="margin:0 0 18px;font-size:24px;line-height:30px;font-weight:600;color:#333333;">Hello {{userName}},</h1>
+          <p style="margin:0 0 10px;">Exciting news! We have a special offer waiting for you at Vativa Hub. Our new <strong>{{packageName}}</strong> plan is now live.</p>
+          <p style="margin:0 0 10px;">Take this opportunity to renew your LMS subscription or upgrade to a better plan and enjoy more learning opportunities, enhanced features, and uninterrupted platform access.</p>
+          <ul style="margin:0 0 10px;padding-left:20px;">
+            <li>Explore exclusive subscription offers.</li>
+            <li>Upgrade your current plan to unlock more features.</li>
+            <li>Renew your subscription and continue your learning journey.</li>
+            <li>Make the most of this special opportunity before it ends!</li>
+          </ul>
+          <p style="margin:0 0 10px;font-weight:700;">Don't miss out! Choose your preferred plan and take advantage of this offer today.</p>
+          <p style="margin:0 0 16px;"><a href="{{plansUrl}}" target="_blank" style="display:inline-block;padding:10px 22px;background:#4ab4c6;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:700;font-size:13px;">View plans</a></p>
+          <p style="margin:0;font-weight:700;color:#4ab4c6;">The Vativa Hub Team</p>
+        </td>
+        <td class="stack qr" width="190" valign="top" align="right" style="padding-left:24px;">
+          <table role="presentation" width="166" cellpadding="0" cellspacing="0" border="0" align="right" style="width:166px;border:2px solid #cfeaf0;border-radius:14px;background:#ffffff;">
+            <tr><td align="center" style="padding:18px 14px 14px;">
+              <a href="{{plansUrl}}" target="_blank"><img src="{{assetBaseUrl}}/offer-qr.png" width="136" height="136" alt="Scan to view plans" style="display:block;border:0;width:136px;height:136px;"></a>
+              <div style="padding-top:10px;font-size:16px;line-height:20px;font-weight:600;color:#333333;">Scan me</div>
+              <div style="font-size:9px;line-height:12px;font-weight:600;color:#555555;">and explore offer</div>
+            </td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <!-- Footer -->
+  <tr><td align="center" style="padding:34px 16px 30px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td style="font-size:11px;font-weight:600;padding-right:6px;">Stay Connected</td>
+        {{socialLinks}}
+      </tr>
+    </table>
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

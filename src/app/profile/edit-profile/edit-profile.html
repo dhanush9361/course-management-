@@ -31,7 +31,6 @@
               class="pf-field peer h-11 w-full rounded-[14px] border border-transparent bg-[#f4f4f4] pl-[18px] pr-16 text-sm text-[#353a3d] outline-none transition-all focus:border-[#54b4c3] focus:bg-white focus:ring-[3px] focus:ring-[#54b4c3]/20 aria-[invalid=true]:border-[#b42318]"
             />
             <label for="firstName" class="float-label">First Name<span class="text-[#e5484d]">*</span></label>
-            <span class="pointer-events-none absolute right-[14px] top-1/2 -translate-y-1/2 text-[11px] text-[#91979a]" aria-hidden="true">{{ form.controls.firstName.value.length }}/{{ limits.name }}</span>
           </div>
           @if (fieldError('firstName'); as error) {
             <span id="firstName-error" class="mt-1 block text-[11px] font-medium text-[#a3211a]" role="alert">{{ error }}</span>
@@ -55,7 +54,6 @@
               class="pf-field peer h-11 w-full rounded-[14px] border border-transparent bg-[#f4f4f4] pl-[18px] pr-16 text-sm text-[#353a3d] outline-none transition-all focus:border-[#54b4c3] focus:bg-white focus:ring-[3px] focus:ring-[#54b4c3]/20 aria-[invalid=true]:border-[#b42318]"
             />
             <label for="lastName" class="float-label">Last Name<span class="text-[#e5484d]">*</span></label>
-            <span class="pointer-events-none absolute right-[14px] top-1/2 -translate-y-1/2 text-[11px] text-[#91979a]" aria-hidden="true">{{ form.controls.lastName.value.length }}/{{ limits.name }}</span>
           </div>
           @if (fieldError('lastName'); as error) {
             <span id="lastName-error" class="mt-1 block text-[11px] font-medium text-[#a3211a]" role="alert">{{ error }}</span>
@@ -78,7 +76,6 @@
               class="pf-field peer h-11 w-full rounded-[14px] border border-transparent bg-[#f4f4f4] pl-[18px] pr-16 text-sm text-[#353a3d] outline-none transition-all focus:border-[#54b4c3] focus:bg-white focus:ring-[3px] focus:ring-[#54b4c3]/20 aria-[invalid=true]:border-[#b42318]"
             />
             <label for="email" class="float-label">Email ID<span class="text-[#e5484d]">*</span></label>
-            <span class="pointer-events-none absolute right-[14px] top-1/2 -translate-y-1/2 text-[11px] text-[#91979a]" aria-hidden="true">{{ form.controls.email.value.length }}/{{ limits.email }}</span>
           </div>
           @if (fieldError('email'); as error) {
             <span id="email-error" class="mt-1 block text-[11px] font-medium text-[#a3211a]" role="alert">{{ error }}</span>
@@ -99,7 +96,6 @@
               class="pf-field peer h-11 w-full rounded-[14px] border border-transparent bg-[#f4f4f4] pl-[18px] pr-16 text-sm text-[#353a3d] outline-none transition-all focus:border-[#54b4c3] focus:bg-white focus:ring-[3px] focus:ring-[#54b4c3]/20 aria-[invalid=true]:border-[#b42318] disabled:cursor-not-allowed disabled:bg-[#ececec] disabled:text-[#7a7f82]"
             />
             <label for="department" class="float-label">Department</label>
-            <span class="pointer-events-none absolute right-[14px] top-1/2 -translate-y-1/2 text-[11px] text-[#91979a]" aria-hidden="true">{{ form.controls.department.value.length }}/{{ limits.department }}</span>
           </div>
           @if (fieldError('department'); as error) {
             <span id="department-error" class="mt-1 block text-[11px] font-medium text-[#a3211a]" role="alert">{{ error }}</span>
@@ -120,7 +116,6 @@
               class="pf-field peer h-11 w-full rounded-[14px] border border-transparent bg-[#f4f4f4] pl-[18px] pr-16 text-sm text-[#353a3d] outline-none transition-all focus:border-[#54b4c3] focus:bg-white focus:ring-[3px] focus:ring-[#54b4c3]/20 aria-[invalid=true]:border-[#b42318] disabled:cursor-not-allowed disabled:bg-[#ececec] disabled:text-[#7a7f82]"
             />
             <label for="organizationName" class="float-label">Organization Name</label>
-            <span class="pointer-events-none absolute right-[14px] top-1/2 -translate-y-1/2 text-[11px] text-[#91979a]" aria-hidden="true">{{ form.controls.organizationName.value.length }}/{{ limits.organization }}</span>
           </div>
           @if (fieldError('organizationName'); as error) {
             <span id="organizationName-error" class="mt-1 block text-[11px] font-medium text-[#a3211a]" role="alert">{{ error }}</span>
@@ -184,14 +179,13 @@
               id="organizationAddress"
               formControlName="organizationAddress"
               autocomplete="off"
-              maxlength="500"
+              maxlength="250"
               placeholder=" "
               [attr.aria-invalid]="fieldError('organizationAddress') ? 'true' : null"
               [attr.aria-describedby]="fieldError('organizationAddress') ? 'organizationAddress-error' : null"
               class="pf-field peer block h-[74px] w-full resize-none rounded-[14px] border border-transparent bg-[#f4f4f4] px-[18px] pb-6 pt-[14px] text-sm text-[#353a3d] outline-none focus:border-[#54b4c3] focus:bg-white focus:ring-[3px] focus:ring-[#54b4c3]/20 aria-[invalid=true]:border-[#b42318] disabled:cursor-not-allowed disabled:bg-[#ececec] disabled:text-[#7a7f82]"
             ></textarea>
             <label for="organizationAddress" class="float-label float-label-area">Organization Address</label>
-            <span class="pointer-events-none absolute bottom-2 right-[18px] text-[11px] text-[#91979a]">{{ form.controls.organizationAddress.value.length }}/{{ limits.address }}</span>
           </div>
           @if (fieldError('organizationAddress'); as error) {
             <span id="organizationAddress-error" class="mt-1 block text-[11px] font-medium text-[#a3211a]" role="alert">{{ error }}</span>
@@ -205,14 +199,13 @@
               id="personalAddress"
               formControlName="personalAddress"
               autocomplete="street-address"
-              maxlength="500"
+              maxlength="250"
               placeholder=" "
               [attr.aria-invalid]="fieldError('personalAddress') ? 'true' : null"
               [attr.aria-describedby]="fieldError('personalAddress') ? 'personalAddress-error' : null"
               class="pf-field peer block h-[74px] w-full resize-none rounded-[14px] border border-transparent bg-[#f4f4f4] px-[18px] pb-6 pt-[14px] text-sm text-[#353a3d] outline-none focus:border-[#54b4c3] focus:bg-white focus:ring-[3px] focus:ring-[#54b4c3]/20 aria-[invalid=true]:border-[#b42318]"
             ></textarea>
             <label for="personalAddress" class="float-label float-label-area">Personal Address</label>
-            <span class="pointer-events-none absolute bottom-2 right-[18px] text-[11px] text-[#91979a]">{{ form.controls.personalAddress.value.length }}/{{ limits.address }}</span>
           </div>
           @if (fieldError('personalAddress'); as error) {
             <span id="personalAddress-error" class="mt-1 block text-[11px] font-medium text-[#a3211a]" role="alert">{{ error }}</span>
@@ -510,6 +503,7 @@
                 <div role="menu" aria-label="Edit pictures" class="absolute left-0 top-full z-50 mt-2 min-w-48 rounded-md bg-white py-1 text-slate-800 shadow-lg">
                   <button type="button" role="menuitem" class="block w-full cursor-pointer px-3 py-2 text-left text-sm hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none" (click)="choosePicture(profileFile)">Edit Profile Picture</button>
                   <button type="button" role="menuitem" class="block w-full cursor-pointer px-3 py-2 text-left text-sm hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none" (click)="choosePicture(backgroundFile)">Edit Background Picture</button>
+                  <button type="button" role="menuitem" class="block w-full cursor-pointer px-3 py-2 text-left text-sm text-red-700 hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50" [disabled]="saving()" (click)="removePictures()">Remove</button>
                 </div>
               }
             </div>

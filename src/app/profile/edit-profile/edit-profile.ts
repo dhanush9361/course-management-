@@ -22,7 +22,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { Observable, catchError, finalize, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, finalize, forkJoin, map, of, switchMap } from 'rxjs';
 import { AuthService } from '../../services/auth';
 import { TokenStorageService } from '../../services/token-storage.service';
 import { ProfileData, ProfileService, ProfileTarget, ProfileUpdate } from '../../services/profile.service';
@@ -36,7 +36,7 @@ const LIMITS = {
   email: 100,
   organization: 100,
   department: 100,
-  address: 500,
+  address: 250,
   place: 100, // state / city
   postalCode: 20,
   phoneInput: 14,
@@ -869,6 +869,40 @@ export class EditProfile implements OnInit {
   protected choosePicture(fileInput: HTMLInputElement): void {
     this.pictureMenuOpen.set(false);
     fileInput.click();
+  }
+
+  /** Removes both saved pictures immediately and clears any unsaved replacements. */
+  protected removePictures(): void {
+    this.pictureMenuOpen.set(false);
+    this.pictureError.set('');
+    if (this.saving()) return;
+
+    this.saving.set(true);
+    forkJoin({
+      profile: this.profileService.removeProfilePicture(this.profileTarget),
+      background: this.profileService.removeBackgroundPicture(this.profileTarget),
+    })
+      .pipe(
+        finalize(() => this.saving.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: ({ profile, background }) => {
+          this.clearPendingPictures();
+          this.profilePicturePreview.set(profile.profilePictureUrl);
+          this.backgroundPicturePreview.set(background.backgroundPictureUrl);
+          this.lastLoaded = {
+            ...background,
+            profilePictureUrl: profile.profilePictureUrl,
+            backgroundPictureUrl: background.backgroundPictureUrl,
+          };
+          this.saveSuccess.set('Profile and background pictures removed.');
+          this.autoHideMessages();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.pictureError.set(this.pictureUploadMessage(error));
+        },
+      });
   }
 
   /* ------------------------------------------------------------------------ */
