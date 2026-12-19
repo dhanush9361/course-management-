@@ -6,6 +6,7 @@ import {
   adminHomeGuard,
   companyAdminGuard,
   featureGuard,
+  learnerAreaGuard,
   learnerHomeGuard,
   menuGuard,
   roleGuard,
@@ -26,6 +27,83 @@ const scrollToServices: CanActivateFn = () => {
     );
   return true;
 };
+
+/**
+ * Pages used by BOTH areas. The admin area (/admin-dashboard) and the learner area (/learner-dashboard)
+ * load the same pages; each parent route's guard decides who may enter, so the URL always matches the role.
+ */
+const sharedDashboardChildren: Routes = [
+  {
+    path: 'courses',
+    // Opens when the Course Management switch is ON. Create / edit / delete / view are checked
+    // separately inside the page, so the menu can be visible with every action OFF.
+    canActivate: [menuGuard(MENU.COURSE)],
+    loadComponent: () =>
+      import('./course-module/course-management/course-management').then(
+        (m) => m.CourseManagement,
+      ),
+    title: 'Course Management',
+  },
+
+  // Learner pays for a paid course (same Payment page design, separate from Subscription payment)
+  {
+    path: 'courses/:courseId/payment',
+    canActivate: [menuGuard(MENU.COURSE)],
+    loadComponent: () =>
+      import('./course-module/course-payment/course-payment').then((m) => m.CoursePayment),
+    title: 'Payment Method',
+  },
+
+  // Learner "Attempt Quiz" (the Question Bank route in the admin area is the instructor's editor)
+  {
+    path: 'courses/:courseId/sections/:sectionId/question-banks/:bankId/attempt',
+    canActivate: [featureGuard(...COURSE_ACCESS)],
+    loadComponent: () =>
+      import('./course-module/quiz-attempt/quiz-attempt').then((m) => m.QuizAttemptPage),
+    title: 'Quiz',
+  },
+
+  {
+    path: 'courses/:courseId/preview',
+    canActivate: [featureGuard(...COURSE_ACCESS)],
+    loadComponent: () =>
+      import('./course-module/course-preview/course-preview').then((m) => m.CoursePreview),
+    title: 'Course Preview',
+  },
+
+  {
+    path: 'courses/:courseId/sections/:sectionId/content',
+    canActivate: [featureGuard(...COURSE_ACCESS)],
+    loadComponent: () =>
+      import('./course-module/course-content-viewer/course-content-viewer').then(
+        (m) => m.CourseContentViewer,
+      ),
+    title: 'Course Content',
+  },
+
+  {
+    path: 'edit-profile',
+    loadComponent: () => import('./profile/edit-profile/edit-profile').then((m) => m.EditProfile),
+    title: 'Edit Profile',
+  },
+
+  // Change Password (opens as a modal dialog on top of the dashboard)
+  {
+    path: 'change-password',
+    loadComponent: () =>
+      import('./profile/change-password/change-password').then((m) => m.ChangePassword),
+    title: 'Change Password',
+  },
+
+  {
+    path: 'settings',
+    loadComponent: () =>
+      import('./profile/settings/settings-menu/settings-menu').then((m) => m.SettingsMenu),
+    // warns about unsaved Invoice Setup changes before leaving the page
+    canDeactivate: [(page: SettingsMenu) => page.canLeave()],
+    title: 'Settings',
+  },
+];
 
 export const routes: Routes = [
   {
@@ -107,7 +185,6 @@ export const routes: Routes = [
     ],
   },
 
-
   {
     path: 'reset-password/:token',
     loadComponent: () =>
@@ -185,9 +262,62 @@ export const routes: Routes = [
     ],
   },
 
+  // ---------- Old learner URL (bookmarks) ----------
+  // Must stay BEFORE the admin-dashboard route.
+  {
+    path: 'admin-dashboard/learner-dashboard-home',
+    redirectTo: '/learner-dashboard/home',
+    pathMatch: 'full',
+  },
+
+  // ---------- learner-dashboard ----------
+  // Learners only. Same shell and sidebar as the admin dashboard, but its own URL prefix, so a
+  // learner never sees /admin-dashboard in the address bar.
+  {
+    path: 'learner-dashboard',
+    canActivate: [learnerAreaGuard],
+    loadComponent: () =>
+      import('./dashboard/admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
+    title: 'Learner Dashboard',
+    children: [
+      { path: '', redirectTo: 'home', pathMatch: 'full' },
+      {
+        path: 'home',
+        canActivate: [learnerHomeGuard],
+        loadComponent: () =>
+          import('./dashboard/learner-dashboard-home/learner-dashboard-home').then(
+            (m) => m.LearnerDashboardHome,
+          ),
+        title: 'Dashboard',
+      },
+
+      ...sharedDashboardChildren,
+
+      // Learner profile -> My Certificate (the certificates earned by completing courses)
+      {
+        path: 'my-certificate',
+        loadComponent: () =>
+          import('./certificate-module/my-certificate/my-certificate').then((m) => m.MyCertificate),
+        title: 'My Certificate',
+      },
+
+      // Learner profile -> Purchase History (paid courses + invoice download)
+      {
+        path: 'purchase-history',
+        loadComponent: () =>
+          import('./profile/purchase-history/purchase-history').then((m) => m.PurchaseHistory),
+        title: 'Purchase History',
+      },
+
+      // CHANGED: a page that is not for learners -> learner dashboard home
+      { path: '**', redirectTo: 'home' },
+    ],
+  },
+
   // ---------- admin-dashboard ----------
-  // Admin, Instructor, Learner and every custom role open this dashboard. The sidebar and each page
-  // are limited to what the Admin's PACKAGE / the other roles' ROLE allows.
+  // Admin, Instructor and every custom role open this dashboard. A learner is moved to the same
+  // page under /learner-dashboard by adminAreaGuard. The sidebar and each page are limited to what
+  // the Admin's PACKAGE / the other roles' ROLE allows.
   {
     path: 'admin-dashboard',
     canActivate: [adminAreaGuard],
@@ -198,22 +328,12 @@ export const routes: Routes = [
       { path: '', redirectTo: 'admin-dashboard-home', pathMatch: 'full' },
       {
         path: 'admin-dashboard-home',
-        // A learner has its own home (learner-dashboard-home); the guard redirects them there.
         canActivate: [adminHomeGuard],
         loadComponent: () =>
           import('./dashboard/admin-dashboard-home/admin-dashboard-home').then((m) => m.AdminDashboardHome),
         title: 'Dashboard',
       },
-      // Learner dashboard home - learners only
-      {
-        path: 'learner-dashboard-home',
-        canActivate: [learnerHomeGuard],
-        loadComponent: () =>
-          import('./dashboard/learner-dashboard-home/learner-dashboard-home').then(
-            (m) => m.LearnerDashboardHome,
-          ),
-        title: 'Dashboard',
-      },
+
       // Role Management - company ADMIN only
       {
         path: 'role',
@@ -257,17 +377,8 @@ export const routes: Routes = [
           import('./payment/payment-gateway/payment-gateway').then((m) => m.PaymentGateway),
         title: 'Payment Method',
       },
-      {
-        path: 'courses',
-        // Opens when the Course Management switch is ON. Create / edit / delete / view are checked
-        // separately inside the page, so the menu can be visible with every action OFF.
-        canActivate: [menuGuard(MENU.COURSE)],
-        loadComponent: () =>
-          import('./course-module/course-management/course-management').then(
-            (m) => m.CourseManagement,
-          ),
-        title: 'Course Management',
-      },
+
+      ...sharedDashboardChildren,
 
       // Reports (sidebar "Report"): Course Report + Learner Report. Same rule as the backend (course managers).
       {
@@ -283,15 +394,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./report/learner-report/learner-report').then((m) => m.LearnerReport),
         title: 'Learner Report',
-      },
-
-      // NEW - learner pays for a paid course (same Payment page design, separate from Subscription payment)
-      {
-        path: 'courses/:courseId/payment',
-        canActivate: [menuGuard(MENU.COURSE)],
-        loadComponent: () =>
-          import('./course-module/course-payment/course-payment').then((m) => m.CoursePayment),
-        title: 'Payment Method',
       },
 
       {
@@ -323,15 +425,6 @@ export const routes: Routes = [
         title: 'Course Certificate',
       },
 
-      // NEW - learner "Attempt Quiz" (the route below is the instructor's Question Bank editor)
-      {
-        path: 'courses/:courseId/sections/:sectionId/question-banks/:bankId/attempt',
-        canActivate: [featureGuard(...COURSE_ACCESS)],
-        loadComponent: () =>
-          import('./course-module/quiz-attempt/quiz-attempt').then((m) => m.QuizAttemptPage),
-        title: 'Quiz',
-      },
-
       // Edit a saved ebook (the pencil / row of an Ebook activity in Organize Modules)
       {
         path: 'courses/:courseId/sections/:sectionId/ebook/:ebookId',
@@ -358,69 +451,6 @@ export const routes: Routes = [
           ),
         title: 'Create Question Bank',
       },
-
-      {
-        path: 'courses/:courseId/preview',
-        canActivate: [featureGuard(...COURSE_ACCESS)],
-        loadComponent: () =>
-          import('./course-module/course-preview/course-preview').then(
-            (m) => m.CoursePreview,
-          ),
-        title: 'Course Preview',
-      },
-
-      {
-        path: 'courses/:courseId/sections/:sectionId/content',
-        canActivate: [featureGuard(...COURSE_ACCESS)],
-        loadComponent: () =>
-          import('./course-module/course-content-viewer/course-content-viewer').then(
-            (m) => m.CourseContentViewer,
-          ),
-        title: 'Course Content',
-      },
-
-      // Learner profile -> My Certificate (the certificates earned by completing courses) - learners only
-      {
-        path: 'my-certificate',
-        canActivate: [learnerHomeGuard],
-        loadComponent: () =>
-          import('./certificate-module/my-certificate/my-certificate').then((m) => m.MyCertificate),
-        title: 'My Certificate',
-      },
-
-      // Learner profile -> Purchase History (paid courses + invoice download) - learners only
-      {
-        path: 'purchase-history',
-        canActivate: [learnerHomeGuard],
-        loadComponent: () =>
-          import('./profile/purchase-history/purchase-history').then((m) => m.PurchaseHistory),
-        title: 'Purchase History',
-      },
-
-      {
-        path: 'edit-profile',
-        loadComponent: () =>
-          import('./profile/edit-profile/edit-profile').then((m) => m.EditProfile),
-        title: 'Edit Profile',
-      },
-
-      // NEW - Change Password (opens as a modal dialog on top of the dashboard)
-      {
-        path: 'change-password',
-        loadComponent: () =>
-          import('./profile/change-password/change-password').then((m) => m.ChangePassword),
-        title: 'Change Password',
-      },
-
-      {
-        path: 'settings',
-        loadComponent: () =>
-          import('./profile/settings/settings-menu/settings-menu').then((m) => m.SettingsMenu),
-        // warns about unsaved Invoice Setup changes before leaving the page
-        canDeactivate: [(page: SettingsMenu) => page.canLeave()],
-        title: 'Settings',
-      },
-
     ],
   },
 

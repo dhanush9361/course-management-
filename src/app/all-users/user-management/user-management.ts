@@ -41,6 +41,15 @@ export class UserManagement implements OnInit {
   protected readonly deleteOpen = signal(false);
   protected readonly toast = signal('');
 
+  /** Ids of the ticked users waiting for delete confirmation (popup is open while this is not empty). */
+  protected readonly confirmIds = signal<number[]>([]);
+  protected readonly confirmLabel = computed(() => {
+    const ids = this.confirmIds();
+    return ids.length === 1
+      ? (this.users().find((u) => u.id === ids[0])?.username ?? '1 user')
+      : `${ids.length} users`;
+  });
+
   protected readonly dates = new FormGroup({
     start: new FormControl('', { nonNullable: true }),
     end: new FormControl('', { nonNullable: true }),
@@ -54,9 +63,9 @@ export class UserManagement implements OnInit {
 
   protected readonly bulkItems: readonly { id: BulkAction; label: string }[] = [
     { id: 'import', label: 'Import users' },
-    { id: 'export', label: 'Export selected' },
-    { id: 'enroll', label: 'Enroll in course' },
-    { id: 'unenroll', label: 'Unenroll from course' },
+    { id: 'export', label: 'Export users' },
+    { id: 'enroll', label: 'Course Enroll' },
+    { id: 'unenroll', label: 'Course Unenroll' },
     { id: 'delete', label: 'Delete users' },
   ];
 
@@ -241,12 +250,40 @@ export class UserManagement implements OnInit {
       });
   }
 
+  /** Confirm popup: Cancel / close (X). Nothing is deleted. */
+  protected cancelDeleteSelected(): void {
+    this.confirmIds.set([]);
+  }
+
+  /** Confirm popup: Delete button. Deletes the ticked users. */
+  protected confirmDeleteSelected(): void {
+    const ids = this.confirmIds();
+    if (!ids.length || !this.canDelete()) return;
+
+    this.api
+      .remove(ids)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.confirmIds.set([]);
+          this.selected.set(new Set());
+          this.notify(`${ids.length} user(s) deleted`);
+        },
+        error: (e: HttpErrorResponse) => {
+          this.confirmIds.set([]);
+          this.notify(this.errorText(e, 'Unable to delete the selected users.'));
+        },
+      });
+  }
+
   protected bulk(action: BulkAction): void {
     this.bulkOpen.set(false);
     const ids = [...this.selected()];
     if (action === 'delete') {
-      // Excel upload as well: users are matched by email from the sheet, so no table selection is needed.
-      if (this.canDelete()) this.deleteOpen.set(true);
+      if (!this.canDelete()) return;
+      // Users ticked -> confirm popup; nothing ticked -> Excel upload popup (as before).
+      if (ids.length) this.confirmIds.set(ids);
+      else this.deleteOpen.set(true);
       return;
     }
     if (action === 'import') {

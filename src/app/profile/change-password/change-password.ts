@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -41,6 +41,9 @@ export class ChangePassword implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly passwordDialog = viewChild.required<ElementRef<HTMLDialogElement>>('passwordDialog');
 
+  // CHANGED: true when used inside the Settings page (opens on a button click, stays on Settings when closed)
+  readonly embedded = input(false);
+
   protected readonly isSubmitting = signal(false);
   protected readonly formError = signal('');
   protected readonly successMessage = signal('');
@@ -74,10 +77,12 @@ export class ChangePassword implements AfterViewInit {
   );
 
   ngAfterViewInit(): void {
-    this.openChangePassword();
+    // CHANGED: on its own route it opens by itself; inside Settings it opens only from the button
+    if (!this.embedded()) this.openChangePassword();
   }
 
-  protected openChangePassword(): void {
+  // CHANGED: was `protected`, now public so the Settings page can call it
+  openChangePassword(): void {
     this.successMessage.set('');
     this.formError.set('');
     this.passwordDialog().nativeElement.showModal();
@@ -133,6 +138,9 @@ export class ChangePassword implements AfterViewInit {
     this.showCurrentPassword.set(false);
     this.showNewPassword.set(false);
     this.showConfirmPassword.set(false);
+
+    // CHANGED: inside Settings, stay on the Settings page
+    if (this.embedded()) return;
 
     // CHANGED - learner / instructor ippo login page ku poga maatanga
     const user = this.auth.user();

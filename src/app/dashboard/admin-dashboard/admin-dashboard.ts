@@ -71,6 +71,9 @@ goBack(): void { this.location.back(); }
   /** Company's own ADMIN? (only they get Role Management, Subscription and the package countdown) */
   readonly isCompanyAdmin = this.auth.isCompanyAdmin;
 
+  // NEW: URL prefix of this user's area. Learners live under /learner-dashboard, everyone else under /admin-dashboard.
+  readonly base = computed(() => (this.auth.isLearner() ? '/learner-dashboard' : '/admin-dashboard'));
+
   /**
    * The menu items this user may see:
    *  - Admin       -> Dashboard + Role + Subscription (always) + the menus their PACKAGE includes
@@ -85,7 +88,8 @@ goBack(): void { this.location.back(); }
       return false;
     }
     const path = this.currentUrl().split('#')[0].split('?')[0].replace(/\/$/, '');
-    return item.activeRoutes.some((route) => path === `/admin-dashboard/${route}`);
+    // CHANGED: was `/admin-dashboard/${route}`
+    return item.activeRoutes.some((route) => path === `${this.base()}/${route}`);
   }
 
   constructor() {
@@ -172,8 +176,8 @@ goBack(): void { this.location.back(); }
       expiringSoon: msLeft > 0 && days < 3,
       packageName: s.packageName,
       daysLabel: `${pad(days)} ${days === 1 ? 'day' : 'days'}`,
-      // Total hours (can pass 24, e.g. 120:00:00), then minutes and seconds.
-      hours: `${pad(Math.floor(totalSeconds / 3600))}:${pad(Math.floor((totalSeconds % 3600) / 60))}:${pad(totalSeconds % 60)}`,
+      // Hours left AFTER the full days (0-23), then minutes and seconds. The days are shown separately.
+     hours: `${pad(Math.floor((totalSeconds % 86_400) / 3600))}:${pad(Math.floor((totalSeconds % 3600) / 60))}:${pad(totalSeconds % 60)}`,
     };
   });
 
@@ -194,14 +198,22 @@ goBack(): void { this.location.back(); }
    * To add another page later, add one more `if` here.
    */
   /** Admin and Learner dashboard home: the header shows just "Dashboard", and there is no "< Back". */
+  // CHANGED: also matches the learner URLs (/learner-dashboard, /learner-dashboard/home)
   protected readonly isHomePage = computed(() =>
-    /^\/admin-dashboard(\/(admin|learner)-dashboard-home)?\/?$/.test(this.currentUrl().split('#')[0].split('?')[0]),
+    /^\/(admin-dashboard(\/admin-dashboard-home)?|learner-dashboard(\/home)?)\/?$/.test(
+      this.currentUrl().split('#')[0].split('?')[0],
+    ),
   );
 
   readonly breadcrumbs = computed<Breadcrumb[]>(() => {
-    const [path, query = ''] = this.currentUrl().split('#')[0].split('?');
+    const [rawPath, query = ''] = this.currentUrl().split('#')[0].split('?');
+    // NEW: learner URLs are matched by the same patterns below as admin URLs.
+    const path = rawPath.replace(/^\/learner-dashboard/, '/admin-dashboard');
     const params = new URLSearchParams(query);
-    const courseList = ['/admin-dashboard', 'courses'];
+    // NEW: links must point to the user's own area.
+    const base = this.base();
+    const homeLink = [base, this.isLearner() ? 'home' : 'admin-dashboard-home'];
+    const courseList = [base, 'courses'];
 
     // Admin / Learner dashboard home
     if (this.isHomePage()) {
@@ -234,7 +246,7 @@ goBack(): void { this.location.back(); }
         ];
       }
       return [
-        { label: 'Content Management', link: null, plain: true },
+        
         { label: 'Course List', link: null, plain: true },
       ];
     }
@@ -255,7 +267,6 @@ goBack(): void { this.location.back(); }
       /^\/admin-dashboard\/courses\/(\d+)\/sections\/\d+\/content\/?$/.exec(path);
     if (previewMatch) {
   const crumbs: Breadcrumb[] = [
-    { label: 'Content Management', link: null, plain: true },
     { label: 'Course List', link: courseList, plain: true },
   ];
   // "Organize Modules" only for roles that may open it (admin / instructor with Organize access).
@@ -277,9 +288,8 @@ goBack(): void { this.location.back(); }
     const quizMatch = /^\/admin-dashboard\/courses\/(\d+)\/sections\/\d+\/question-banks\/\d+\/attempt\/?$/.exec(path);
     if (quizMatch) {
       return [
-        { label: 'Content Management', link: null, plain: true },
         { label: 'Course List', link: courseList, plain: true },
-        { label: 'Course Preview', link: ['/admin-dashboard', 'courses', quizMatch[1], 'preview'], plain: true },
+        { label: 'Course Preview', link: [base, 'courses', quizMatch[1], 'preview'], plain: true },
         { label: 'Quiz', link: null, plain: true },
       ];
     }
@@ -348,7 +358,7 @@ goBack(): void { this.location.back(); }
     // Flow: Dashboard > Edit Profile
     if (/^\/admin-dashboard\/edit-profile\/?$/.test(path)) {
       return [
-        { label: 'Dashboard', link: ['/admin-dashboard', 'admin-dashboard-home'], plain: true },
+        { label: 'Dashboard', link: homeLink, plain: true },
         { label: 'Edit Profile', link: null, plain: true },
       ];
     }
@@ -357,7 +367,7 @@ goBack(): void { this.location.back(); }
 // 3. My Certificate breadcrumb
 if (/^\/admin-dashboard\/my-certificate\/?$/.test(path)) {
   return [
-    { label: 'Dashboard', link: ['/admin-dashboard', 'learner-dashboard-home'], plain: true },
+    { label: 'Dashboard', link: homeLink, plain: true },
     { label: 'Profile', link: null, plain: true },
     { label: 'My Certificate', link: null, plain: true },
   ];
@@ -366,7 +376,7 @@ if (/^\/admin-dashboard\/my-certificate\/?$/.test(path)) {
     // Flow: Dashboard > Purchase History
     if (/^\/admin-dashboard\/purchase-history\/?$/.test(path)) {
       return [
-        { label: 'Dashboard', link: ['/admin-dashboard', 'learner-dashboard-home'], plain: true },
+        { label: 'Dashboard', link: homeLink, plain: true },
         { label: 'Purchase History', link: null, plain: true },
       ];
     }
@@ -375,15 +385,14 @@ if (/^\/admin-dashboard\/my-certificate\/?$/.test(path)) {
     // Flow: Dashboard > Change Password
     if (/^\/admin-dashboard\/change-password\/?$/.test(path)) {
       return [
-        { label: 'Dashboard', link: ['/admin-dashboard', 'admin-dashboard-home'], plain: true },
+        { label: 'Dashboard', link: homeLink, plain: true },
         { label: 'Change Password', link: null, plain: true },
       ];
     }
 
         if (/^\/admin-dashboard\/settings\/?$/.test(path)) {
-          const home = this.isLearner() ? 'learner-dashboard-home' : 'admin-dashboard-home';
           return [
-            { label: 'Dashboard', link: ['/admin-dashboard', home], plain: true },
+            { label: 'Dashboard', link: homeLink, plain: true },
             { label: 'Settings', link: null, plain: true },
           ];
         }
@@ -497,7 +506,8 @@ if (/^\/admin-dashboard\/my-certificate\/?$/.test(path)) {
 
     const page = (label: string, path: string): SearchResult => ({
       label,
-      link: `/admin-dashboard/${path}`,
+      // CHANGED: was `/admin-dashboard/${path}`
+      link: `${this.base()}/${path}`,
       keywords: label,
     });
 

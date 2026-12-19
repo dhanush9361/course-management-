@@ -19,11 +19,11 @@ export interface AdminMenuItem {
   readonly label: string;
   /** Tooltip. */
   readonly title: string;
-  /** Route relative to /admin-dashboard. */
+  /** Route relative to the user's own area (/admin-dashboard, or /learner-dashboard for a learner). */
   readonly route: string;
   readonly icon: MenuIcon;
   readonly access: MenuAccess;
-  /** Extra routes (relative to /admin-dashboard) that also mark this menu as the active one. */
+  /** Extra routes (relative to the user's own area) that also mark this menu as the active one. */
   readonly activeRoutes?: readonly string[];
 }
 
@@ -50,7 +50,8 @@ export const ADMIN_MENU: readonly AdminMenuItem[] = [
     id: 'learner-dashboard',
     label: 'Dashboard',
     title: 'Dashboard',
-    route: 'learner-dashboard-home',
+    // CHANGED: was 'learner-dashboard-home' (now /learner-dashboard/home)
+    route: 'home',
     icon: 'dashboard',
     access: { type: 'learnerHome' },
   },
@@ -104,7 +105,7 @@ export function isMenuVisible(item: AdminMenuItem, auth: AuthService): boolean {
       return auth.isCompanyAdmin();
     case 'menu':
       return auth.hasMenu(item.access.categoryId);
-    case 'feature':
-      return auth.canAny(item.access.anyOf);
+      case 'feature':
+      return !auth.isLearner() && auth.canAny(item.access.anyOf);
   }
 }

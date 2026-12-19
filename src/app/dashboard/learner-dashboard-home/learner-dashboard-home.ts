@@ -431,10 +431,9 @@ export class LearnerDashboardHome implements OnInit, AfterViewInit, OnDestroy {
       this.showPassedQuizzes();
       return;
     }
-
-         void this.router.navigate(['/admin-dashboard', 'courses'], {
-      queryParams: { status: key },
-    });
+void this.router.navigate(['/learner-dashboard', 'courses'], {
+  queryParams: { status: key },
+});
   }
 
   private showPassedQuizzes(): void {

@@ -4,14 +4,13 @@ import { catchError, map, of } from 'rxjs';
 
 import { AccessRequirement, AuthService } from '../services/auth';
 
-/** Route of the learner's own dashboard home (inside the shared /admin-dashboard shell and sidebar). */
-export const LEARNER_HOME_ROUTE = '/admin-dashboard/learner-dashboard-home';
+/** Route of the learner's own dashboard home (own /learner-dashboard area, same shell and sidebar). */
+export const LEARNER_HOME_ROUTE = '/learner-dashboard/home';
 
 /**
  * Where a user lands after login / when they open a page they may not see.
- * SUPER_ADMIN (app owner) has its own dashboard. A LEARNER lands on learner-dashboard-home.
- * Admin, Instructor and every other custom role land on admin-dashboard-home. All of them (except
- * SUPER_ADMIN) share the /admin-dashboard shell - the sidebar is built from package / role permissions.
+ * SUPER_ADMIN (app owner) has its own dashboard. A LEARNER lands on /learner-dashboard/home.
+ * Admin, Instructor and every other custom role land on /admin-dashboard.
  */
 export function homeRouteFor(user: { role: string } | null | undefined): string {
   if (!user) return '/auth';
@@ -44,19 +43,43 @@ export const roleGuard =
   };
 
 /**
- * Guards the whole /admin-dashboard area (Admin, Instructor, Learner, custom roles).
+ * Guards the whole /admin-dashboard area (Admin, Instructor, custom roles).
+ * A LEARNER is moved to the same page under /learner-dashboard (path and query kept).
  *
  * On every entry it re-reads the user's permissions from the server, so a package change, an expired
  * package or an edited role takes effect without logging in again. If that call fails (offline) the
  * cached permissions are used - the backend still rejects anything not allowed.
  */
-export const adminAreaGuard: CanActivateFn = () => {
+export const adminAreaGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
   const user = auth.user();
   if (!user) return router.createUrlTree(['/auth']);
   if (user.role === 'SUPER_ADMIN') return router.createUrlTree([homeRouteFor(user)]);
+
+  // CHANGED: a learner is moved to the same page under /learner-dashboard (path + query kept)
+  if (auth.isLearner()) {
+    return router.parseUrl(state.url.replace(/^\/admin-dashboard/, '/learner-dashboard'));
+  }
+
+  return auth.refreshPermissions().pipe(
+    map(() => true),
+    catchError(() => of(true)),
+  );
+};
+
+/**
+ * Guards the whole /learner-dashboard area. Learners only; everyone else goes to their own home.
+ * Same permission refresh as adminAreaGuard.
+ */
+export const learnerAreaGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  const user = auth.user();
+  if (!user) return router.createUrlTree(['/auth']);
+  if (!auth.isLearner()) return router.createUrlTree([homeRouteFor(user)]);
 
   return auth.refreshPermissions().pipe(
     map(() => true),
@@ -73,7 +96,7 @@ export const companyAdminGuard: CanActivateFn = () => {
   return auth.isCompanyAdmin() ? true : router.createUrlTree([homeRouteFor(auth.user())]);
 };
 
-/** Admin dashboard home: everyone except a learner. A learner is sent to learner-dashboard-home. */
+/** Admin dashboard home: everyone except a learner. A learner is sent to the learner dashboard home. */
 export const adminHomeGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);

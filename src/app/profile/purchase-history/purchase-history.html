@@ -21,7 +21,7 @@
         </button>
       </div>
     } @else if (items().length === 0) {
-      <p class="py-10 text-center text-[12px] text-[#6d7476]">You have not purchased any course yet.</p>
+      <p class="py-10 text-center text-[12px] text-[#6d7476]">You have not purchased any courses yet.</p>
     } @else {
       @if (downloadError()) {
         <p class="mb-3 rounded-xl bg-red-50 px-4 py-3 text-[11px] text-red-700" role="alert">{{ downloadError() }}</p>
