@@ -635,6 +635,10 @@ export class CourseManagement {
     }
     void this.router.navigate(['/admin-dashboard', 'courses', course.id, 'preview']);
   }
+    /** Card click -> Course Overview (same page the Organize "Show Preview" opens). */
+  openOverview(course: Course): void {
+    this.startCourse(course);
+  }
 
   /** NEW: "Enroll" on a published course the learner is not enrolled in yet. The card then shows "Start course". */
   enrollInCourse(course: Course): void {

@@ -128,7 +128,15 @@
           @for (course of filteredCourses(); track course.id) {
             <!-- pb-9 leaves room for the action bar that peeks out under the card -->
             <div class="relative pb-9">
-            <article class="group relative z-10 h-64 rounded-2xl text-white shadow-lg">
+            <!-- Card click (anywhere except the buttons) -> opens the Course Overview design -->
+            <article
+              class="group relative z-10 h-64 cursor-pointer rounded-2xl text-white shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-[#61b7c5]/60"
+              role="link"
+              tabindex="0"
+              [attr.aria-label]="'Open overview of ' + course.name"
+              (click)="!$any($event.target).closest('button') && openOverview(course)"
+              (keydown.enter)="$event.target === $event.currentTarget && openOverview(course)"
+            >
               <!-- clipping wrapper: keeps image zoom inside the rounded card -->
               <div class="absolute inset-0 overflow-hidden rounded-2xl bg-neutral-800">
                 @if (cardThumbnail(course)) {
@@ -241,10 +249,10 @@
                   }
                 </div>
               }
-              <!-- info panel -->
-              <div class="absolute inset-x-0 bottom-0 rounded-b-2xl bg-black/45 px-4 pb-3 pt-3 backdrop-blur-[2px]">
+              <!-- glass info panel (mockup style) -->
+              <div class="absolute inset-x-3 bottom-3 rounded-2xl border border-white/30 bg-gradient-to-br from-white/10 via-black/30 to-black/50 px-4 pb-3 pt-3 shadow-lg backdrop-blur-md">
                 @if (cardThumbnail(course)) {
-                  <h2 class="text-sm font-medium">{{ course.name }}</h2>
+                  <h2 class="text-lg font-medium leading-tight">{{ course.name }}</h2>
                 }
                 @if (course.description) {
                   <p class="mt-1 line-clamp-2 text-[9px] leading-snug text-neutral-200">{{ course.description }}</p>
